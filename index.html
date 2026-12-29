@@ -6,7 +6,7 @@
   <title>文字排版效果生成器</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+SC:wght@400;700;900&family=Noto+Serif+SC:wght@400;700;900&family=ZCOOL+KuaiLe&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+SC:wght@400;700;900&family=Noto+Serif+SC:wght@400;700;900&family=ZCOOL+KuaiLe&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <style>
     :root {
       color-scheme: dark;
@@ -2967,8 +2967,7 @@
 
     body.is-web-app #checkUpdates,
     body.is-web-app #startManualRecord,
-    body.is-web-app #stopManualRecord,
-    body.is-web-app #videoAlphaWrap {
+    body.is-web-app #stopManualRecord {
       display: none !important;
     }
 
@@ -3306,13 +3305,15 @@
     #alignBar[hidden] {display:none}
     #arrangementSettings:not([hidden]), #waveSettings:not([hidden]) {display:grid;gap:12px}
   </style>
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="editor.css">
 </head>
 <body>
   <div class="app">
     <aside>
       <div class="panel-header">
         <div>
-          <p class="panel-title">文字排版工作台</p>
+          <p class="panel-title">文字排版</p>
           <p class="panel-subtitle">静态参数</p>
         </div>
         <span class="panel-badge">本地</span>
@@ -3327,6 +3328,7 @@
         <label>
           效果模式
           <select id="mode">
+            <option value="plain">常规文字</option>
             <option value="axis">1. 中轴线两端漂浮</option>
             <option value="rain">2. 竖排雨落层次</option>
             <option value="barrage">3. 横排弹幕模式</option>
@@ -3341,6 +3343,11 @@
             <option value="zipper">12. 拉链文字</option>
           </select>
         </label>
+        <details class="transform"><summary>位置与缩放</summary>
+<label><span class="control-head"><span>水平位置</span><span class="value" id="posXValue"></span></span><input type="range" id="posX" min="-100" max="100" value="0"></label>
+<label><span class="control-head"><span>垂直位置</span><span class="value" id="posYValue"></span></span><input type="range" id="posY" min="-100" max="100" value="0"></label>
+<label><span class="control-head"><span>整体缩放</span><span class="value" id="scaleTextValue"></span></span><input type="range" id="scaleText" min="1" max="300" value="100"></label>
+        </details>
         <div id="alignBar" role="group" aria-label="文字对齐">
           <input id="textAlignMode" type="hidden" value="auto">
         </div>
@@ -3357,7 +3364,13 @@
           <label id="zipStartWrap"><span class="control-head"><span>开始分开的位置</span><span class="value" id="zipStartValue"></span></span><input id="zipStart" type="range" min="0" max="90" value="35" /></label>
           <label id="zipOpenWrap"><span class="control-head"><span>拉链张开程度</span><span class="value" id="zipOpenValue"></span></span><input id="zipOpen" type="range" min="0" max="80" value="35" /></label>
           <label id="faultScopeWrap">断裂对象<select id="faultScope"><option value="paragraph">整段文字</option><option value="glyph">每个字单独断裂</option></select></label>
-          <label id="pointIndexWrap">编辑哪个位置<select id="pointIndex"></select><span class="field-hint">点击或拖动画布，移动所选位置。点击「随机生成」重新分布所有位置。</span></label>
+          <div id="pointIndexWrap">
+            <div class="point-toolbar">
+              <select id="pointIndex" aria-label="选择控制点"></select>
+              <button id="pointKey" type="button">◇ 位置关键帧</button>
+            </div>
+            <div id="pointSliders"></div>
+          </div>
           <input type="hidden" id="stonePoints" value="[]" />
           <input type="hidden" id="scatterPoints" value="[]" />
         </div>
@@ -3463,18 +3476,6 @@
             <input id="fontColor" type="color" value="#f7efe1" />
           </label>
         </div>
-        <label class="checkbox-row">
-          <input id="transparentExport" type="checkbox" />
-          <span>下载时使用透明背景</span>
-        </label>
-        <label class="checkbox-row" id="glitchWrap">
-          <input id="glitch" type="checkbox" />
-          <span>叠加故障效果</span>
-        </label>
-        <label id="glitchAmountWrap">
-          <span class="control-head"><span>故障强度</span><span class="value" id="glitchAmountValue"></span></span>
-          <input id="glitchAmount" type="range" min="0" max="100" value="35" />
-        </label>
         <label>
           字体
           <select id="fontFamily">
@@ -3496,6 +3497,14 @@
 
       <section class="section">
         <p class="section-title">排版滑杆</p>
+        <label class="checkbox-row" id="glitchWrap">
+          <input id="glitch" type="checkbox" />
+          <span>叠加故障效果</span>
+        </label>
+        <label id="glitchAmountWrap">
+          <span class="control-head"><span>故障强度</span><span class="value" id="glitchAmountValue"></span></span>
+          <input id="glitchAmount" type="range" min="0" max="100" value="35" />
+        </label>
         <label id="countWrap">
           <span class="control-head"><span>文字数量</span><span class="value" id="countValue"></span></span>
           <input id="count" type="range" min="0" max="900" value="260" />
@@ -3638,7 +3647,7 @@
           <div class="motion-settings">
             <div class="motion-settings-head">
               <span id="motionSettingsTitle">选择动效</span>
-              <span id="motionSettingsState">点击左侧动效卡片</span>
+              <span id="motionSettingsState"></span><button type="button" id="closeMotion" title="关闭动效参数">×</button>
             </div>
             <label id="animateSpeedWrap">
               <span class="control-head"><span>速度</span><span class="value" id="animateSpeedValue"></span></span>
@@ -3769,10 +3778,25 @@
           <button id="download">下载 PNG</button>
         </div>
       </header>
+      <div class="viewer-title">画布预览</div>
       <div class="canvas-shell">
         <canvas id="canvas" width="1200" height="900"></canvas>
       </div>
       <div class="timeline-console">
+        <div class="edit-tools">
+          <button id="addClip">＋ 文字片段</button><button id="duplicateClip">复制</button>
+          <button id="earlier">前移</button><button id="later">后移</button><button id="removeClip">删除片段</button>
+          <label>片段时长 <input id="clipLength" type="number" min="0.5" max="120" step="0.1"> 秒</label>
+        </div>
+        <div class="key-tools">
+          <strong>关键帧</strong>
+          <select id="parameter" aria-label="关键帧参数"></select>
+          <button id="previousKey" title="上一个关键帧">‹</button>
+          <button id="toggleKey">◇ 添加</button>
+          <button id="nextKey" title="下一个关键帧">›</button>
+          <select id="easing" aria-label="关键帧过渡"><option value="linear">匀速</option><option value="smooth">缓入缓出</option></select>
+          <button id="openSettings">时长与导出设置</button>
+        </div>
         <div class="transport-controls">
           <button id="playMotion" type="button">播放</button>
           <button id="pauseMotion" type="button">暂停</button>
@@ -3798,6 +3822,7 @@
               <span id="loopTrack">循</span>
               <span id="exitTrack">退</span>
             </div>
+            <div id="ruler"></div><div id="lanes"></div><div id="keyLane"><div id="markers"></div><div id="playhead"></div></div>
             <input id="motionScrub" type="range" min="0" max="1000" value="0" aria-label="动态时间轴" />
           </div>
           <div class="motion-global-controls">
@@ -3835,22 +3860,8 @@
             <label class="checkbox-row" id="videoAlphaWrap">
               <input id="videoAlpha" type="checkbox" />
               <span>Alpha 透明背景视频</span>
+              <small>仅导出文字和动效，去掉底色和背景图片</small>
             </label>
-            <label id="audioInputWrap">
-              <span class="control-head"><span>音乐</span><span class="value" id="audioNameValue">未选择</span></span>
-              <input id="audioInput" type="file" accept="audio/*" />
-            </label>
-            <div class="audio-control-panel" id="audioControlPanel">
-              <div class="audio-buttons">
-                <button id="audioPlay" type="button" disabled>播放音乐</button>
-                <button id="audioPause" type="button" disabled>暂停</button>
-                <button id="audioRestart" type="button" disabled>回到开头</button>
-              </div>
-              <div class="audio-scrub-row">
-                <input id="audioScrub" type="range" min="0" max="1000" value="0" disabled aria-label="音乐进度" />
-                <span id="audioTimeValue">0:00 / 0:00</span>
-              </div>
-            </div>
             <label id="timecodeInputWrap">
               <span class="control-head"><span>时间码</span><span class="value" id="timecodeCurrent">-</span></span>
               <textarea id="timecodeInput" rows="2" placeholder="00:03 副歌&#10;00:08 重拍"></textarea>
@@ -3858,6 +3869,17 @@
           </div>
         </div>
       </div>
+      <dialog id="pngChoice">
+        <form method="dialog">
+          <strong>下载当前帧</strong>
+          <button value="cancel" aria-label="取消下载">×</button>
+        </form>
+        <p id="pngTime"></p>
+        <div class="png-actions">
+          <button id="pngSolid">保留画面背景</button>
+          <button id="pngClear">透明背景 PNG</button>
+        </div>
+      </dialog>
       <div class="export-preview" id="exportPreview" hidden>
         <div class="export-preview-title">
           <span>PNG 已生成，右键或长按图片可保存</span>
@@ -3874,12 +3896,13 @@
     <aside class="motion-sidebar">
       <div class="panel-header">
         <div>
-          <p class="panel-title">动态工作台</p>
+          <p class="panel-title">动画效果</p>
           <p class="panel-subtitle">动效与时间轴</p>
         </div>
         <span class="panel-badge">动画</span>
       </div>
       <div id="motionPanelHost"></div>
+      <section id="layerEditor" hidden></section>
     </aside>
   </div>
 
@@ -3913,7 +3936,7 @@
 
   <script>
     const canvas = document.getElementById("canvas");
-    const ctx = canvas.getContext("2d");
+    let ctx = canvas.getContext("2d");
     const fullscreenStage = document.getElementById("fullscreenStage");
     const fullscreenCanvas = document.getElementById("fullscreenCanvas");
     const fullscreenCtx = fullscreenCanvas.getContext("2d");
@@ -3923,14 +3946,14 @@
     const motionPanelPlaceholder = document.createComment("motion-panel-placeholder");
     const controls = {};
     const ids = [
-      "scatterBlur",
+      "posX", "posY", "scaleText", "scatterBlur",
       "textAlignMode", "faultSizeRandom", "faultBlur",
       "layoutSize", "pointCount", "pointRadius", "scatterPower", "faultCount", "faultShift", "zipStart", "zipOpen", "faultScope", "stonePoints", "scatterPoints",
       "waveCycles", "waveAmp", "waveAngle", "waveSize", "waveGap", "waveOffset",
       "textInput", "mode", "bgColor", "fontColor", "fontFamily", "localFontButton", "localFontInput", "count",
       "minSize", "maxSize", "rotation", "blur", "spread", "padding", "axisBox", "axisBoxChance", "axisLine", "axisLineColor",
       "tearLetterSpacing", "tearLineSpacing", "tearBlurRadius", "depthXRotation", "depthYRotation", "depthZRotation",
-      "seed", "canvasW", "canvasH", "imageInput", "transparentExport", "glitch", "glitchAmount", "axisScatter", "rainAxis", "imageThreshold",
+      "seed", "canvasW", "canvasH", "imageInput", "glitch", "glitchAmount", "axisScatter", "rainAxis", "imageThreshold",
       "imageLineBreaks", "imageRepeatFill", "rainOrder", "rainLineBreaks", "strictInputCount", "strictInputOrder", "hideGuideAxis",
       "animateDuration", "enterDuration", "exitDuration", "animateFps", "animateSpeed", "motionDistance", "motionIntensity", "motionPhase", "fireworkCenterX", "fireworkCenterY", "motionStagger", "motionSequence", "motionCurve", "outsidePage", "motionGhost",
       "rainColumnMotionToggle", "rainColumnMotion", "barrageRowMotionToggle", "barrageRowMotion", "motionScrub",
@@ -4012,7 +4035,6 @@
         ["#rainLineBreakWrap span", "按输入换行分配雨列"],
         ["#imageLineBreakWrap span", "应用输入文字换行"],
         ["#imageRepeatWrap span", "重复文字以填满图形"],
-      ["label:has(#transparentExport) span", "下载时使用透明背景"],
       ["#glitchWrap span", "叠加故障效果"],
       ["#glitchAmountWrap .control-head span:first-child", "故障强度"],
         ["#axisBoxWrap span", "清晰字随机添加色块"],
@@ -4106,9 +4128,7 @@
 
       if (!isDesktopRuntime) {
         if (controls.videoFormat) controls.videoFormat.value = "webm";
-        if (controls.videoAlpha) controls.videoAlpha.checked = false;
         [
-          "videoAlphaWrap",
           "startManualRecord",
           "stopManualRecord",
           "checkUpdates"
@@ -4121,14 +4141,14 @@
         const exportButton = document.getElementById("exportWebm");
         if (exportButton) exportButton.textContent = "导出 WebM";
         const note = document.querySelector(".transport-note");
-        if (note) note.textContent = "在线版支持 PNG、WebM、动画预览、预设导入导出；点击“画布全屏”可进入只显示画布的录制舞台，录制结果会导出 WebM。MP4 与透明通道视频请使用桌面版。";
+        if (note) note.textContent = "在线版支持 PNG、WebM、动画预览、预设导入导出；点击“画布全屏”可进入只显示画布的录制舞台，录制结果会导出 WebM。在时长与导出设置中可选择透明背景。";
         const title = document.querySelector(".save-state");
         if (title) title.textContent = "在线版";
       }
     }
 
     const valueLabels = {
-      scatterBlur: " px",
+      posX: "%", posY: "%", scaleText: "%", scatterBlur: " px",
       faultSizeRandom: "%", faultBlur: " px",
       layoutSize: " px",
       pointCount: " 个",
@@ -4296,13 +4316,14 @@
       return JSON.parse(JSON.stringify(value));
     }
 
-    function captureAppState() {
+    function captureClip() {
       const values = {};
       ids.forEach((id) => {
         if (savedStateExcludedIds.has(id)) return;
         const el = controls[id];
         if (!el) return;
-        if (el.type === "checkbox") values[id] = el.checked;
+        if (tracks[id]) values[id] = String(tracks[id].points[0].value);
+        else if (el.type === "checkbox") values[id] = el.checked;
         else values[id] = el.value;
       });
       const radios = {};
@@ -4311,6 +4332,8 @@
       });
       return {
         values,
+        tracks: clonePlain(tracks),
+        windows: clonePlain(effectWindows),
         radios,
         activeMotionPhase,
         activeMotionKey,
@@ -4327,12 +4350,16 @@
       return [...document.querySelectorAll(`input[name='${name}']`)].find((input) => input.value === String(value));
     }
 
-    function applyAppState(state) {
+    function loadClip(state) {
       if (!state) return;
       applyingSavedState = true;
+      effectWindows = clonePlain(state.windows || {});
+      tracks = clonePlain(state.tracks || {});
+      controls.posX.value = controls.posY.value = 0;
+      controls.scaleText.value = 100;
       Object.entries(state.values || {}).forEach(([id, value]) => {
         const el = controls[id];
-        if (!el || savedStateExcludedIds.has(id)) return;
+        if (!el || savedStateExcludedIds.has(id) || shared.has(id)) return;
         if (el.type === "checkbox") el.checked = Boolean(value);
         else el.value = value;
       });
@@ -4357,10 +4384,8 @@
       });
       syncMotionCardsFromPhase();
       syncMotionSettingsUI();
-      syncVideoAlphaUI(false);
-      setAnimationTime(0);
+      controlsDirty = true;
       applyingSavedState = false;
-      queueDraw(false);
     }
 
     function updateHistoryButtons() {
@@ -4513,9 +4538,9 @@
     let onboardingIndex = 0;
     const onboardingSteps = [
       {
-        target: "#textInput",
+        target: "#draftText",
         title: "先输入文字",
-        text: "这里决定生成内容。支持中文、英文、换行和空格；需要严格字数或顺序时，勾选下方对应选项。"
+        text: "输入一段文字，点击存入素材，再把素材拖到下方文字轨道。"
       },
       {
         target: "#mode",
@@ -4530,12 +4555,17 @@
       {
         target: ".motion-sidebar",
         title: "右侧调整动态",
-        text: "按进场、循环、退场选择动效。点击动效卡片会确定效果，悬停可以临时预览。"
+        text: "按进场、循环、退场选择动效。点击动效卡片添加效果层。拖动紫色片段改变时间，拖动两端调整长度。"
       },
       {
         target: ".timeline-console",
-        title: "底部控制播放和导出",
-        text: "这里可以播放、暂停、导出 WebM，调整时长、进退场时间、帧率，也可以导入音乐辅助节奏。"
+        title: "用关键帧改变排版",
+        text: "点击参数旁的空心菱形记录起点，再拖动时间轴，调整同一个参数就会自动记录终点。拖动菱形可以改变时间，点击实心菱形可以删除。"
+      },
+      {
+        target: "#openSettings",
+        title: "时长与导出设置",
+        text: "在这里调整帧率和画质。音频从左上角资源管理器拖入时间轴。"
       },
       {
         target: "#startFullscreenRecord",
@@ -4690,7 +4720,8 @@
         type: "text-layout-generator-preset",
         version: 1,
         exportedAt: new Date().toISOString(),
-        preset
+        preset,
+        assets: await packMedia(preset.state.media || [])
       };
       const content = JSON.stringify(payload, null, 2);
       const filename = `text-layout-preset-${safeFilePart(preset.name)}.json`;
@@ -4748,32 +4779,7 @@
 
     async function loadBuiltinPresets() {
       if (!window.textLayoutDesktop?.loadBuiltinPresets) {
-        try {
-          const fetchJson = async (url) => {
-            const response = await fetch(url, { cache: "no-cache" });
-            if (!response.ok) throw new Error(`${url} ${response.status}`);
-            return JSON.parse((await response.text()).replace(/^\uFEFF/, ""));
-          };
-          const manifest = await fetchJson("presets/manifest.json");
-          const presets = [];
-          for (const item of manifest) {
-            const file = String(item.file || "");
-            if (!file || /[\\/]/.test(file)) continue;
-            const payload = await fetchJson(`presets/${encodeURIComponent(file)}`);
-            const preset = payload?.preset || payload;
-            if (!preset?.state) continue;
-            presets.push({
-              id: String(item.id || `builtin-${file}`),
-              name: String(item.name || preset.name || file.replace(/\.json$/i, "")),
-              createdAt: preset.createdAt || "",
-              state: preset.state,
-              builtin: true
-            });
-          }
-          builtinPresets = presets;
-        } catch (error) {
-          console.warn("Builtin presets failed to load in web mode", error);
-        }
+        builtinPresets = bundledPresets;
         renderPresetOptions();
         return;
       }
@@ -4900,7 +4906,7 @@
     }
 
     function phaseHasEffect(phase, key) {
-      return allowedMotionKeysForPhase(phase).has(key) && modeSupportsMotion(key) && (phaseEffectSets[phase].has(key) || (previewMotionKey === key && previewMotionPhase === phase));
+      return frameEffects.some(entry => entry.phase === phase && entry.effect === key);
     }
 
     function setPreviewMotion(key) {
@@ -4936,7 +4942,7 @@
     }
 
     function motionPhaseStartTime(phase) {
-      const duration = Math.max(1, num("animateDuration"));
+      const duration = num("animateDuration");
       const enterDuration = clamp(num("enterDuration"), 0, duration);
       const exitDuration = clamp(num("exitDuration"), 0, Math.max(0, duration - enterDuration));
       if (phase === "exit") return Math.max(0, duration - exitDuration);
@@ -4956,9 +4962,7 @@
       syncMotionCardsFromPhase();
       if (activeMotionKey && !phaseEffectSets[phase].has(activeMotionKey)) activeMotionKey = "";
       syncMotionSettingsUI();
-      setAnimationTime(motionPhaseStartTime(activeMotionPhase));
-      animationLastStamp = 0;
-      playAnimation();
+      pauseAnimation();
       queueDraw();
     }
 
@@ -4988,6 +4992,7 @@
 
     function setActiveMotion(key) {
       if (key === "none") {
+        for (const key of phaseEffectSets[activeMotionPhase]) delete effectWindows[motionSettingKey(key)];
         phaseEffectSets[activeMotionPhase].clear();
         syncMotionCardsFromPhase();
         activeMotionKey = "";
@@ -4996,11 +5001,7 @@
       }
       activeMotionKey = key || "";
       syncMotionSettingsUI();
-      if (activeMotionKey) {
-        setAnimationTime(motionPhaseStartTime(activeMotionPhase));
-        animationLastStamp = 0;
-        playAnimation();
-      }
+      pauseAnimation();
     }
 
     function syncMotionSettingsUI() {
@@ -5056,7 +5057,7 @@
 
     function positionMotionSettings() {
       const panel = document.querySelector(".motion-settings");
-      const shell = document.getElementById("motionPanel");
+      const shell = document.querySelector("#motionPanel .motion-layout");
       const card = activeMotionKey ? document.querySelector(`.motion-card[data-motion-key='${activeMotionKey}']`) : null;
       if (!panel || !shell || !card || panel.hidden) return;
 
@@ -5091,7 +5092,8 @@
         "minSize", "maxSize", "blur", "tearLetterSpacing", "tearBlurRadius",
         "padding"
       ]);
-      const value = Number(controls[id].value);
+      if (id === "animateDuration") return totalTime();
+      const value = tracks[id] ? sampleTrack(id) : Number(controls[id].value);
       return scalable.has(id) ? value * outputScale : value;
     }
 
@@ -5104,7 +5106,7 @@
     }
 
     function motionTime() {
-      return animationTime * (num("animateSpeed") / 100);
+      return localTime() * (num("animateSpeed") / 100);
     }
 
     function wrapRange(value, min, max) {
@@ -5116,12 +5118,14 @@
     function animationLoop(stamp) {
       if (!animationPlaying) return;
       if (!animationLastStamp) animationLastStamp = stamp;
-      const delta = Math.min(0.08, (stamp - animationLastStamp) / 1000);
+      const delta = (stamp - animationLastStamp) / 1000;
       animationLastStamp = stamp;
-      const duration = Math.max(1, num("animateDuration"));
+      const duration = num("animateDuration");
       animationFlowTime += delta;
+      const wrapped = animationTime + delta >= duration;
       animationTime = (animationTime + delta) % duration;
-      if (!lastAnimationUiSync || stamp - lastAnimationUiSync > 120) {
+      if (wrapped) playAudioTracks();
+      if (!lastAnimationUiSync || stamp - lastAnimationUiSync > 32) {
         syncTimeline();
         lastAnimationUiSync = stamp;
       }
@@ -5135,7 +5139,7 @@
     }
 
     function syncTimeline() {
-      const duration = Math.max(1, num("animateDuration"));
+      const duration = num("animateDuration");
       const enterDuration = clamp(num("enterDuration"), 0, duration);
       const exitDuration = clamp(num("exitDuration"), 0, Math.max(0, duration - enterDuration));
       const loopDuration = Math.max(0, duration - enterDuration - exitDuration);
@@ -5145,12 +5149,13 @@
       const enterTrack = document.getElementById("enterTrack");
       const loopTrack = document.getElementById("loopTrack");
       const exitTrack = document.getElementById("exitTrack");
-      if (scrub && document.activeElement !== scrub) {
+      if (scrub) {
         scrub.value = String(Math.round((animationTime / duration) * 1000));
       }
-      if (current) current.textContent = `${animationTime.toFixed(1)}s`;
+      if (current) current.textContent = `${animationTime.toFixed(2)}s`;
       if (total) total.textContent = `${duration.toFixed(1)}s`;
       syncTimecodeHint();
+      syncStudio();
       if (enterTrack && loopTrack && exitTrack) {
         enterTrack.style.width = `${Math.max(3, (enterDuration / duration) * 100)}%`;
         loopTrack.style.width = `${Math.max(3, (loopDuration / duration) * 100)}%`;
@@ -5221,14 +5226,18 @@
 
     function playAnimation() {
       if (animationPlaying) return;
+      if (animationTime >= num("animateDuration")) setAnimationTime(0);
       animationPlaying = true;
+      playAudioTracks();
       document.body.classList.add("is-playing");
       animationLastStamp = 0;
       animationFrameId = requestAnimationFrame(animationLoop);
     }
 
     function pauseAnimation() {
+      if (animationPlaying && isPointMode(controls.mode.value)) queueDraw(false);
       animationPlaying = false;
+      stopAudioTracks();
       document.body.classList.remove("is-playing");
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
       animationFrameId = 0;
@@ -5303,9 +5312,9 @@
     function syncVideoAlphaUI(announce = false) {
       if (!controls.videoAlpha || !controls.videoFormat) return;
       if (!isDesktopRuntime) {
-        controls.videoAlpha.checked = false;
+        byId("exportWebm").textContent = controls.videoAlpha.checked ? "导出透明 WebM" : "导出 WebM";
         controls.videoFormat.value = "webm";
-        controls.videoFormat.disabled = false;
+        controls.videoFormat.disabled = true;
         return;
       }
       if (controls.videoAlpha.checked) {
@@ -5380,7 +5389,7 @@
 
       const format = selectedVideoFormat() === "webm" ? "webm" : "mp4";
       const fps = Math.max(12, num("animateFps"));
-      const duration = Math.max(1, num("animateDuration"));
+      const duration = num("animateDuration");
       const totalFrames = Math.max(1, Math.round(duration * fps));
       const filename = `text-layout-${controls.mode.value}-${Date.now()}.${format}`;
       const begin = await window.textLayoutDesktop.beginFrameExport({ filename, format, fps });
@@ -5460,7 +5469,7 @@
       }
 
       const fps = Math.max(12, num("animateFps"));
-      const duration = Math.max(1, num("animateDuration"));
+      const duration = num("animateDuration");
       const totalFrames = Math.max(1, Math.round(duration * fps));
       const filename = `text-layout-${controls.mode.value}-alpha-${Date.now()}.webm`;
       const begin = await window.textLayoutDesktop.beginAlphaExport({ filename, fps });
@@ -5813,7 +5822,7 @@
 
     function hasMovementMotion() {
       const movement = new Set(["bounce", "slide", "drift", "rise", "fall"]);
-      return selectedMotionEffects().some((effect) => movement.has(effect));
+      return frameEffects.some(entry => movement.has(entry.effect));
     }
 
     function selectedMotionDirection() {
@@ -5833,42 +5842,24 @@
     }
 
     function motionCycle(index = 0, settings = null) {
-      const duration = Math.max(1, num("animateDuration"));
+      const duration = currentClip().duration;
       const speed = settings ? settings.speed : num("animateSpeed");
       const phaseValue = settings ? settings.phase : num("motionPhase");
       const phase = (phaseValue / 100) * index * 0.18;
-      return (((animationTime * (speed / 100)) / duration + phase) % 1 + 1) % 1;
+      return (((localTime() * (speed / 100)) / duration + phase) % 1 + 1) % 1;
     }
 
     function continuousMotionCycle(index = 0, settings = null) {
-      const duration = Math.max(1, num("animateDuration"));
+      const duration = currentClip().duration;
       const speed = settings ? settings.speed : num("animateSpeed");
       const phaseValue = settings ? settings.phase : num("motionPhase");
       const phase = (phaseValue / 100) * index * 0.18;
-      return (((animationFlowTime * (speed / 100)) / duration + phase) % 1 + 1) % 1;
+      return (((localTime() * (speed / 100)) / duration + phase) % 1 + 1) % 1;
     }
 
     function motionPhaseAtTime() {
-      const duration = Math.max(1, num("animateDuration"));
-      const enterDuration = clamp(num("enterDuration"), 0, duration);
-      const exitDuration = clamp(num("exitDuration"), 0, Math.max(0, duration - enterDuration));
-      const exitStart = duration - exitDuration;
-      if (animationTime < enterDuration) {
-        return { phase: "enter", progress: enterDuration ? animationTime / enterDuration : 1, blend: 1 };
-      }
-      if (animationTime >= exitStart && exitDuration > 0) {
-        return { phase: "exit", progress: (animationTime - exitStart) / exitDuration, blend: 1 };
-      }
-      const loopDuration = Math.max(0.001, exitStart - enterDuration);
-      const loopElapsed = Math.max(0, animationTime - enterDuration);
-      const transition = clamp(Math.min(0.45, loopDuration * 0.28), 0.08, 0.45);
-      const fadeIn = eased(loopElapsed / transition);
-      const fadeOut = eased((exitStart - animationTime) / transition);
-      return {
-        phase: "loop",
-        progress: ((animationTime - enterDuration) % loopDuration) / loopDuration,
-        blend: clamp(Math.min(fadeIn, fadeOut), 0, 1)
-      };
+      return frameEffects.find(entry => ["axisExpand","axisContract","rainColumn","barrageRow"].includes(entry.effect))
+        || {phase:"loop", progress:clipProgress(), blend:1};
     }
 
     function eased(value) {
@@ -5893,19 +5884,10 @@
 
     function continuousLoopOffset(index, wrapSpan, amount, direction = 1, settings = null) {
       if (amount <= 0 || wrapSpan <= 0) return 0;
-      const cycle = continuousMotionCycle(index, settings);
+      const entry = frameEffects.find(item=>item.effect==="rainColumn" || item.effect==="barrageRow");
+      const cycle = (entry.progress * settings.speed / 100 + index * settings.phase * .0018) % 1;
       const loops = Math.max(1, Math.round(1 + amount * 3));
       return cycle * wrapSpan * loops * direction;
-    }
-
-    function motionEffectEntries(phaseState) {
-      const entries = phaseEffectsFor("loop").map((effect) => ({ effect, phase: "loop" }));
-      if (phaseState.phase !== "loop") {
-        phaseEffectsFor(phaseState.phase).forEach((effect) => {
-          entries.push({ effect, phase: phaseState.phase });
-        });
-      }
-      return entries;
     }
 
     function axisSpreadMotionValues(staticSpread, staticAxisScatter = staticSpread) {
@@ -5930,8 +5912,7 @@
     }
 
     function motionTransform(x, y, size, alpha, blur, angle, index) {
-      const phaseState = motionPhaseAtTime();
-      const effectEntries = motionEffectEntries(phaseState);
+      const effectEntries = frameEffects;
       if (!effectEntries.length) return { x, y, size, alpha, blur, angle, scaleX: 1, scaleY: 1 };
       let dx = 0;
       let dy = 0;
@@ -5943,13 +5924,13 @@
       let nextSize = size;
       let ghostEnabled = false;
 
-      effectEntries.forEach(({ effect, phase: effectPhase }) => {
+      effectEntries.forEach(({ effect, phase: effectPhase, progress }) => {
         const settings = getMotionSettings(effect, effectPhase);
         if (settings.ghost && usesDistance(effect) && !isSpecialMotion(effect)) ghostEnabled = true;
         const phaseOffset = (settings.phase / 100) * index * 0.18;
-        const stageProgress = clamp(phaseState.progress, 0, 1);
+        const stageProgress = progress;
         const phaseProgress = effectPhase === "loop"
-          ? (((animationTime * (settings.speed / 100)) / Math.max(1, num("animateDuration")) + phaseOffset) % 1 + 1) % 1
+          ? ((progress * (settings.speed / 100) + phaseOffset) % 1 + 1) % 1
           : stageProgress;
         const cycle = phaseProgress;
         const wave = Math.sin(cycle * Math.PI * 2);
@@ -6129,7 +6110,7 @@
         const visualSequence = settings.sequence && ["fade", "flash", "blurPulse"].includes(effect);
         const sequenceLength = Math.max(1, cleanText().length);
         const orderIndex = index % sequenceLength;
-        const baseSequenceCycle = (((animationTime * (settings.speed / 100)) / Math.max(1, num("animateDuration"))) % 1 + 1) % 1;
+        const baseSequenceCycle = ((progress * (settings.speed / 100)) % 1 + 1) % 1;
         const sequenceBand = 1.25 + ((100 - (settings.stagger ?? 30)) / 100) * 2.25;
         const sequenceTravel = sequenceLength + sequenceBand * 2;
         const sequenceHead = baseSequenceCycle * sequenceTravel - sequenceBand;
@@ -7447,48 +7428,6 @@
       return mode === "stones" ? controls.stonePoints : controls.scatterPoints;
     }
 
-    function arrangementPoints(mode, bounds) {
-      const count = num("pointCount");
-      if (pointIndex.options.length !== count) {
-        const oldIndex = Number(pointIndex.value);
-        pointIndex.replaceChildren(...Array.from({length: count}, (_, i) => new Option("位置 " + (i + 1), i)));
-        pointIndex.value = String(Math.min(oldIndex, count - 1));
-      }
-      const saved = JSON.parse(pointStore(mode).value);
-      const random = mulberry32(num("seed"));
-      return Array.from({length: count}, (_, i) => {
-        const x = bounds.x + bounds.w * (.1 + .8 * random());
-        const y = bounds.y + bounds.h * (.1 + .8 * random());
-        return saved[i] ? {x: saved[i].x * canvas.width, y: saved[i].y * canvas.height} : {x, y};
-      });
-    }
-
-    function movePoint(event) {
-      const mode = controls.mode.value;
-      if (mode !== "stones" && mode !== "scatter") return;
-      const rect = canvas.getBoundingClientRect();
-      const scale = Math.min(rect.width / canvas.width, rect.height / canvas.height);
-      const w = canvas.width * scale, h = canvas.height * scale;
-      const x = (event.clientX - rect.left - (rect.width - w) / 2) / w;
-      const y = (event.clientY - rect.top - (rect.height - h) / 2) / h;
-      const store = pointStore(mode);
-      const points = JSON.parse(store.value);
-      points[Number(pointIndex.value)] = {x: clamp(x,0,1), y: clamp(y,0,1)};
-      store.value = JSON.stringify(points);
-      queueDraw();
-    }
-    canvas.addEventListener("pointerdown", event => {
-      if (!["stones", "scatter"].includes(controls.mode.value)) return;
-      canvas.setPointerCapture(event.pointerId);
-      movePoint(event);
-    });
-    canvas.addEventListener("pointermove", event => {
-      if (canvas.hasPointerCapture(event.pointerId)) movePoint(event);
-    });
-    document.getElementById("randomize").addEventListener("click", () => {
-      if (["stones","scatter"].includes(controls.mode.value)) pointStore(controls.mode.value).value = "[]";
-    });
-
     // 每次从同一张透明图取两侧的笔画，再沿切线向相反方向移动。
     function splitInk(layer, scratch, x, y, angle, shift) {
       const width = layer.width, height = layer.height;
@@ -7638,8 +7577,7 @@
     function drawArrangement(mode, rng) {
       const segmenter = new Intl.Segmenter(undefined, {granularity:"grapheme"});
       const rows = controls.textInput.value.split("\n").map(row => Array.from(segmenter.segment(row), s => s.segment));
-      const longest = rows.reduce((max,row)=>Math.max(max,row.length),0);
-      if (!longest) return;
+      const longest = Math.max(1,rows.reduce((max,row)=>Math.max(max,row.length),0));
       const zipper = mode === "zipper";
       const step = zipper || mode==="stones" ? 1.65 : 1.12;
       let size = Math.min(num("layoutSize") * outputScale, canvas.width * .82 / (step*longest),
@@ -7706,7 +7644,7 @@
         }
       });
       if (mode==="fracture") {drawFracture(items,size,bounds,rng); return;}
-      if (mode==="stones") size = separateStoneRows(items,size);
+      if (mode==="stones" && items.length) size = separateStoneRows(items,size);
       for(const item of items) {
         if(zipper && controls.axisBox.checked && item.char.trim() && rng()*100<num("axisBoxChance"))
           drawBoxedText(item.char,item.x,item.y,size,item.angle,1);
@@ -7773,14 +7711,32 @@
       }
     }
 
+    function paintMode(mode,rng,chars) {
+      if (!controls.textInput.value.trim() && !isPointMode(mode)) return;
+      if (mode === "plain") paintPlain();
+      if (mode === "wave") drawWave();
+      if (["stones","scatter","fracture","zipper"].includes(mode)) drawArrangement(mode,rng);
+      if (mode === "axis") drawAxisMode(rng, chars);
+      if (mode === "rain") drawRainMode(rng, chars);
+      if (mode === "barrage") drawBarrageMode(rng, chars);
+      if (mode === "tearBlur") drawTearBlurMode(rng, chars);
+      if (mode === "depthFloat") drawDepthFloatMode(rng, chars);
+      if (mode === "image") drawImageMode(rng, chars);
+      if (mode === "imageFill") drawImageFillMode(chars);
+    }
+
     function render(transparent = false, guides = true) {
+      followPlayhead();
+      syncPointSelection();
       renderGuides = guides;
       renderTransparentFrame = transparent;
       setCanvasSize();
       const shouldSyncControls = !exportingWebm && !manualRecording && (controlsDirty || !animationPlaying);
       if (shouldSyncControls) updateLabels();
-      if (!animationPlaying) syncTimeline();
+      if (!animationPlaying || controlsDirty) syncTimeline();
       clearCanvas(transparent);
+      if (!transparent) paintBackgrounds();
+      ctx.save();
       drawMotionIndex = 0;
       const rng = mulberry32(num("seed"));
       const chars = cleanText();
@@ -7853,7 +7809,11 @@
           showControl("axisLineWrap", true); showControl("axisLineColorWrap", controls.axisLine.checked);
         }
       }
-      alignBar.hidden = !wave && !newMode;
+      alignBar.hidden = !wave && !newMode && mode!=="plain";
+      byId("hideGuideAxisWrap").style.display=["axis","rain","barrage"].includes(mode)?"flex":"none";
+      const sizeField = byId("minSizeWrap");
+      if (mode==="plain" && sizeField.parentElement!==byId("layout")) byId("layout").append(sizeField);
+      if (mode!=="plain" && sizeField.parentElement!==byId("options")) byId("countWrap").after(sizeField);
       if (!alignBar.hidden) updateAlignBar(false);
       document.getElementById("waveSettings").hidden = !wave;
       if (wave) {
@@ -7883,19 +7843,18 @@
       document.getElementById("rotateDirectionWrap").style.display = editingNormalMotion && activeMotionKey === "rotate" ? "flex" : "none";
       showControl("motionCurveWrap", editingNormalMotion && usesCurve(activeMotionKey));
       positionMotionSettings();
+      byId("minSizeWrap").querySelector(".control-head span").textContent=mode==="plain"?"文字大小":"最小字号";
+      if (mode === "plain") {
+        for (const id of ["strictInputCountWrap","strictInputOrderWrap","countWrap","maxSizeWrap","seedWrap"]) showControl(id,false);
+      }
+      refreshParameterList();
       controlsDirty = false;
       }
 
-      if (mode === "wave") drawWave();
-      if (["stones","scatter","fracture","zipper"].includes(mode)) drawArrangement(mode,rng);
-      if (mode === "axis") drawAxisMode(rng, chars);
-      if (mode === "rain") drawRainMode(rng, chars);
-      if (mode === "barrage") drawBarrageMode(rng, chars);
-      if (mode === "tearBlur") drawTearBlurMode(rng, chars);
-      if (mode === "depthFloat") drawDepthFloatMode(rng, chars);
-      if (mode === "image") drawImageMode(rng, chars);
-      if (mode === "imageFill") drawImageFillMode(chars);
+      paintSequence(mode,rng,chars);
+      ctx.restore();
       applyGlitchEffect(rng);
+      if (guides && !animationPlaying && !fullscreenStageOpen && !selectedLayer) drawPointGuides();
       syncFullscreenCanvas();
     }
 
@@ -7946,6 +7905,10 @@
       document.querySelectorAll("input[name='imageAlign']").forEach((el) => el.addEventListener("change", queueDraw));
       document.querySelectorAll("input[name='motionEffect']").forEach((el) => el.addEventListener("change", () => {
         saveMotionCardsToPhase();
+        if(!el.checked) {
+          delete effectWindows[motionSettingKey(el.value)];
+          setActiveMotion("");
+        }
         queueDraw();
       }));
       controls.rainColumnMotionToggle.addEventListener("change", () => {
@@ -7972,15 +7935,6 @@
         }
       });
       document.querySelectorAll(".motion-card").forEach((card) => {
-        card.addEventListener("pointerenter", (event) => {
-          if (event.pointerType === "touch") return;
-          if (card.getAttribute("aria-disabled") === "true") return;
-          setPreviewMotion(card.dataset.motionKey || "");
-        });
-        card.addEventListener("pointerleave", (event) => {
-          if (event.pointerType === "touch") return;
-          clearPreviewMotion();
-        });
         card.addEventListener("click", () => {
           if (card.getAttribute("aria-disabled") === "true") return;
           clearPreviewMotion();
@@ -7992,12 +7946,11 @@
         if (!activeMotionKey) return;
         const panel = document.querySelector(".motion-settings");
         const card = event.target.closest(".motion-card");
-        if (card || (panel && panel.contains(event.target))) return;
+        if (card || event.target.closest(".timeline-console") || (panel && panel.contains(event.target))) return;
         setActiveMotion("");
         queueDraw();
       });
-      const motionPanel = document.getElementById("motionPanel");
-      if (motionPanel) motionPanel.addEventListener("scroll", positionMotionSettings, { passive: true });
+      document.querySelector("#motionPanel .motion-groups").addEventListener("scroll", positionMotionSettings, { passive: true });
       window.addEventListener("resize", () => {
         applyCanvasZoom();
         positionMotionSettings();
@@ -8021,7 +7974,9 @@
         if (!file) return;
         const status = document.getElementById("downloadStatus");
         try {
-          importPresetPayload(JSON.parse(await file.text()));
+          const payload = JSON.parse(await file.text());
+          await unpackMedia(payload.assets || []);
+          importPresetPayload(payload);
         } catch (error) {
           showStatus("预设文件无法读取");
         } finally {
@@ -8035,9 +7990,7 @@
       const previewActiveMotionChange = () => {
         saveActiveMotionSettings();
         updateLabels();
-        setAnimationTime(motionPhaseStartTime(activeMotionPhase));
-        animationLastStamp = 0;
-        if (!animationPlaying) playAnimation();
+        pauseAnimation();
         queueDraw();
       };
       ["animateSpeed", "motionDistance", "motionIntensity", "motionPhase", "fireworkCenterX", "fireworkCenterY", "motionStagger"].forEach((id) => {
@@ -8057,6 +8010,7 @@
       });
       ["animateDuration", "enterDuration", "exitDuration"].forEach((id) => {
         controls[id].addEventListener("input", () => {
+          setAnimationTime(Math.min(animationTime, num("animateDuration")));
           syncTimeline();
           queueDraw();
         });
@@ -8068,7 +8022,7 @@
       });
       controls.motionScrub.addEventListener("input", () => {
         pauseAnimation();
-        const duration = Math.max(1, num("animateDuration"));
+        const duration = num("animateDuration");
         setAnimationTime((Number(controls.motionScrub.value) / 1000) * duration);
         syncTimeline();
         draw();
@@ -8102,16 +8056,23 @@
         queueDraw();
       });
 
-      document.getElementById("download").addEventListener("click", () => {
-        const status = document.getElementById("downloadStatus");
-          status.textContent = "正在生成...";
-        const transparent = controls.transparentExport.checked;
-        const previousOutputScale = outputScale;
-        outputScale = 2;
+      const pngChoice = byId("pngChoice");
+      byId("download").onclick = () => {
+        pauseAnimation();
+        syncTimeline();
+        byId("pngTime").textContent = `时间轴 ${animationTime.toFixed(3)} 秒 · ${canvas.width} × ${canvas.height} 像素`;
+        pngChoice.showModal();
+      };
+      byId("pngSolid").onclick = () => exportCurrentFrame(false);
+      byId("pngClear").onclick = () => exportCurrentFrame(true);
+
+      function exportCurrentFrame(transparent) {
+        pngChoice.close();
+        const status = byId("downloadStatus");
+        const name = `文字剪辑-${animationTime.toFixed(3)}秒-${transparent ? "透明" : "原背景"}.png`;
+        status.textContent = "正在生成 PNG";
         render(transparent, false);
         canvas.toBlob((blob) => {
-          outputScale = previousOutputScale;
-          draw();
           if (!blob) {
             status.textContent = "生成失败";
             return;
@@ -8120,14 +8081,10 @@
           const url = URL.createObjectURL(blob);
           currentExportUrl = url;
           const link = document.createElement("a");
-          const suffix = transparent ? "transparent" : "solid";
-          link.download = `text-layout-${controls.mode.value}-${suffix}-${Date.now()}.png`;
+          const fileName = name;
+          link.download = fileName;
           link.href = url;
-          document.body.appendChild(link);
           link.click();
-          link.remove();
-
-          const fileName = `text-layout-${controls.mode.value}-${suffix}.png`;
           currentExportName = fileName;
           const preview = document.getElementById("exportPreview");
           const image = document.getElementById("exportImage");
@@ -8144,7 +8101,8 @@
             if (status.textContent === "已生成 PNG") status.textContent = "";
           }, 2400);
         }, "image/png");
-      });
+        draw();
+      }
 
       document.getElementById("playMotion").addEventListener("click", playAnimation);
       document.getElementById("previewMotion").addEventListener("click", playAnimation);
@@ -8175,51 +8133,9 @@
       controls.onboardingScrim?.addEventListener("click", () => closeOnboarding(true));
       window.addEventListener("resize", positionOnboarding);
       window.addEventListener("scroll", positionOnboarding, true);
-      controls.audioPlay.addEventListener("click", () => {
-        playRecordingAudio(false);
-      });
-      controls.audioPause.addEventListener("click", () => {
-        stopRecordingAudio();
-        syncAudioUI();
-      });
-      controls.audioRestart.addEventListener("click", () => {
-        audioPlayer.currentTime = 0;
-        syncAudioUI();
-      });
-      controls.audioScrub.addEventListener("input", () => {
-        const duration = Number.isFinite(audioPlayer.duration) ? audioPlayer.duration : 0;
-        audioPlayer.currentTime = duration * (Number(controls.audioScrub.value) / 1000);
-        syncAudioUI();
-      });
-      audioPlayer.addEventListener("loadedmetadata", () => {
-        setAudioControlsEnabled(true);
-        syncAudioUI();
-      });
-      audioPlayer.addEventListener("timeupdate", syncAudioUI);
-      audioPlayer.addEventListener("ended", syncAudioUI);
-      controls.audioInput.addEventListener("change", (event) => {
-        const file = event.target.files && event.target.files[0];
-        const label = document.getElementById("audioNameValue");
-        if (uploadedAudioUrl) URL.revokeObjectURL(uploadedAudioUrl);
-        uploadedAudioUrl = "";
-        uploadedAudioName = "";
-        stopRecordingAudio();
-        audioPlayer.removeAttribute("src");
-        audioPlayer.load();
-        setAudioControlsEnabled(false);
-        syncAudioUI();
-        if (!file) {
-          if (label) label.textContent = "未选择";
-          return;
-        }
-        uploadedAudioUrl = URL.createObjectURL(file);
-        uploadedAudioName = file.name;
-        audioPlayer.src = uploadedAudioUrl;
-        audioPlayer.load();
-        if (label) label.textContent = uploadedAudioName.length > 10 ? `${uploadedAudioName.slice(0, 10)}...` : uploadedAudioName;
-      });
       controls.timecodeInput.addEventListener("input", syncTimecodeHint);
       document.getElementById("exportWebm").addEventListener("click", async () => {
+        if (!isDesktopRuntime) return exportSequence();
         if (exportingWebm) return;
         if (recordingHasAlpha()) {
           await exportAlphaVideo();
@@ -8246,7 +8162,7 @@
         const previousOutputScale = outputScale;
         outputScale = selectedVideoScale();
         const fps = Math.max(12, num("animateFps"));
-        const duration = Math.max(1, num("animateDuration"));
+        const duration = num("animateDuration");
         render(alphaMode, false);
         status.textContent = alphaMode
           ? `正在录制 Alpha WebM ${canvas.width}×${canvas.height}...`
@@ -8353,9 +8269,21 @@
       }
     }
 
+  </script>
+  <script src="presets.js"></script>
+  <script src="mediabunny.min.js"></script>
+  <script src="studio.js"></script>
+  <script src="points.js"></script>
+  <script src="editor.js"></script>
+  <script src="media.js"></script>
+  <script src="transitions.js"></script>
+  <script>
     repairLabels();
     applyRuntimeMode();
     placeMotionPanel();
+    initPointControls();
+    initStudio();
+    initEditor();
     wireEvents();
     renderPresetOptions();
     loadBuiltinPresets();
@@ -8363,7 +8291,7 @@
     syncMotionSettingsUI();
     draw();
     pushHistorySnapshot();
-    window.setTimeout(() => startOnboarding(false), 700);
+    document.fonts.addEventListener("loadingdone", () => queueDraw(false));
   </script>
 </body>
 </html>

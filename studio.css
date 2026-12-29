@@ -1,0 +1,159 @@
+:root {color-scheme:dark;--teal:#54e2cf;--panel:#202329;--line:#353942;--muted:#a6aebb}
+html body {margin:0;background:#101216;color:#ebedf2;font:13px "Microsoft YaHei UI",sans-serif;overflow:hidden}
+* {scrollbar-width:thin;scrollbar-color:#454952 transparent}
+body .app {width:100%;max-width:none;height:100dvh;min-height:0;display:grid;grid-template-columns:clamp(248px,21vw,338px) minmax(0,1fr) clamp(236px,19vw,310px);grid-template-rows:48px minmax(0,1fr) clamp(219px,29vh,340px);gap:5px;padding:0 6px 6px;overflow:hidden;background:#101216}
+body .app > *:not(dialog) {margin:0;min-width:0;min-height:0;position:relative;inset:auto;max-height:none;height:auto;max-width:none;width:auto;order:initial;border:0;box-shadow:none;border-radius:8px;background:var(--panel)}
+body .app header {grid-column:1/-1;grid-row:1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:nowrap;padding:0 9px;background:transparent;overflow-x:auto}
+body .app .app-title,body .app .header-actions,body .app .header-canvas-size,body .app .viewer-title,.edit-tools,.key-tools,body .app .transport-controls {display:flex;align-items:center;flex-wrap:nowrap;gap:7px;min-width:0;width:auto;margin:0;white-space:nowrap;background:none;box-shadow:none;border:none;padding:0}
+body .app .app-title {flex:none;gap:9px}
+body .app h1 {font-size:15px;color:#f1f5fa;letter-spacing:1px}
+body .app .app-logo {width:27px;height:27px;display:grid;place-items:center;background:var(--teal);color:#122d2e;border-radius:7px;font:900 19px Georgia;box-shadow:none}
+body .app :is(.save-state,.toolbar-center,.panel-badge,.panel-subtitle,.transport-note,.phase-track,#animateDurationWrap,#previewMotion,#stopFullscreenRecord,.motion-panel>.section-title) {display:none!important}
+body .app :is(button,select,textarea,input[type=text],input[type=number]),body .app .segmented span {font:12px "Microsoft YaHei UI",sans-serif;color:#e2e6ed;background:#31353e;border:1px solid #3e434e;border-radius:6px;min-width:0;min-height:0;box-shadow:none;letter-spacing:0;line-height:1.5}
+body .app :is(button,select) {height:30px;padding:0 10px;width:auto;white-space:nowrap;flex:none;transform:none}
+body .app button:hover:not(:disabled),body .app select:hover {background:#414853;border-color:#5f687c}
+body .app button:disabled {opacity:.38}
+body .app #exportWebm,body .app #addClip,body .app #playMotion,body .app .segmented input:checked+span {background:var(--teal);color:#082924;font-weight:700;border:0}
+body .app #presetSelect {width:130px}
+body .app .header-actions {overflow-x:auto;margin-left:auto}
+body .app #downloadStatus:not(:empty) {position:fixed;top:55px;left:50%;transform:translateX(-50%);background:#093d39;color:white;padding:8px;z-index:50;border-radius:6px}
+body .app > aside {grid-column:1;grid-row:2;display:grid;grid-template-rows:41px minmax(0,1fr);padding:0;overflow:hidden}
+body .app > aside.motion-sidebar {grid-column:3}
+body .app .panel-header {min-height:0;padding:0 16px;display:flex;align-items:center;background:#272b32;border-bottom:1px solid var(--line)}
+body .app .panel-title {font-size:14px;color:#f5f6fc}
+body .app .panel-scroll,body .app #motionPanelHost,body .app #motionPanel {min-height:0;max-height:none;height:100%;overflow:auto;display:block;padding:0;background:none;border:0}
+body .app .section,body .app #motionPanel {padding:13px 15px;margin:0;display:grid;gap:12px;align-content:start;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
+body .app :is(label,.control-head,.motion-group-title,.section-title,.value,summary,.field-hint,.checkbox-row span) {color:#c6cdd8;font-size:12px;line-height:1.55}
+body .app .section-title {color:#f9fafb;font-size:13px;margin:0}
+body .app .section-title::before {display:none}
+body .app .value {color:var(--teal);margin-left:auto;white-space:nowrap}
+body .app .control-head {display:flex;align-items:center;gap:6px}
+body .app textarea {padding:10px;width:100%;resize:vertical}
+body .app #textInput {min-height:66px;height:78px;font-size:15px}
+body .app :is(.panel-scroll,#motionPanel,dialog) select {width:100%;height:34px}
+body .app input[type=range] {width:100%;height:5px;min-height:0;margin:5px 0 7px;background:#444955;accent-color:var(--teal);border:0;box-shadow:none}
+body .app input[type=range]::-webkit-slider-thumb {background:#e3edee;border:0;width:12px;height:12px;box-shadow:none}
+body .app input[type=checkbox] {accent-color:var(--teal)}
+body .app :is(.segmented,.motion-phase-tabs) {background:#16191f;border:0;padding:3px;border-radius:7px}
+body .app .segmented span {padding:5px 2px}
+body .app #alignBar {margin:0}
+body .app #alignBar button {height:28px;padding:3px 9px}
+body .app #alignBar button[aria-pressed=true],body .app .motion-phase-tab.is-active {color:var(--teal);background:#284846;border-color:#37645f}
+body .app .motion-phase-tabs {position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+body .app .motion-phase-tab {background:none;border:none;padding:0}
+body .app .motion-card-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px}
+body .app .motion-card {width:100%;min-width:0;justify-items:center;color:#c8ced9;background:none;padding:0;gap:5px}
+body .app .motion-icon {width:100%;height:45px;min-width:0;font-size:23px;color:#acbaf8;background:#303541;border:1px solid #414652;border-radius:8px;box-shadow:none}
+body .app .motion-card:hover .motion-icon,body .app .motion-card input:checked+.motion-icon {color:var(--teal);background:#224441;border-color:#54e2cf}
+body .app .motion-settings {background:#252933;color:#fff;border:1px solid #444b59;max-width:calc(100% - 18px);max-height:90%;overflow:auto;z-index:5}
+body .app .motion-settings-head {color:#fff}
+body .app .transform summary {cursor:pointer;padding:4px 0}
+body .app .transform label {margin:7px 0}
+body .app main {display:grid;grid-column:2;grid-row:2;grid-template-rows:41px minmax(0,1fr);padding:0;gap:0;overflow:hidden}
+body .app .viewer-title {background:#272b32;padding:0 13px;color:#c2cbd7;overflow-x:auto}
+body .app .header-canvas-size {margin-left:auto}
+body .app .header-canvas-size>span {display:none}
+body .app .header-canvas-size label {display:flex;align-items:center;gap:4px}
+body .app .header-canvas-size input {width:50px;height:26px;padding:3px;text-align:center}
+body .app .viewer-title :is(button,select) {padding:0 7px;height:27px}
+body .app .canvas-shell {display:grid;place-items:center;background:#171a20;border:none;box-shadow:none;padding:0;margin:0;min-height:0;height:100%;overflow:auto}
+body .app .canvas-shell::before,body .app .canvas-shell::after {display:none}
+body .app #canvas {border:0;border-radius:2px;box-shadow:0 6px 20px #080a1044}
+body .app .timeline-console {grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:1fr auto;grid-template-rows:34px 36px minmax(0,1fr);gap:6px 12px;padding:8px 14px;overflow:auto}
+body .app .transport-controls {grid-row:1;grid-column:2;justify-content:flex-end}
+body .app .timeline-head {display:flex;gap:9px;color:#a7b0bf;font:13px Consolas;margin:0 12px}
+#timelineCurrent {color:var(--teal)}
+.edit-tools {grid-row:1;grid-column:1;overflow-x:auto}
+.edit-tools label {display:flex;align-items:center;gap:6px}
+body .app #clipLength {width:61px;padding:4px}
+.key-tools {grid-column:1/-1;grid-row:2;border-top:1px solid var(--line);padding-top:5px;overflow-x:auto}
+.key-tools strong {color:#c7d0da;font-size:12px}
+body .app #parameter {width:165px}
+body .app #openSettings {margin-left:auto}
+body .app #toggleKey {color:#ffc976}
+body .app .motion-actions {grid-column:1/-1;grid-row:3;display:block;overflow:auto;min-height:0;max-height:none;padding:0 14px;background:none;border:none}
+body .app .timeline-strip {display:block;position:relative;padding:0;margin:0;max-height:none;background:none;border:0;overflow:visible;box-shadow:none}
+#lanes,#ruler,#keyLane {position:relative;touch-action:none;cursor:crosshair}
+#ruler {display:flex;justify-content:space-between;color:#b4bdca;font:11px Consolas;height:25px;background:repeating-linear-gradient(90deg,#515763 0 1px,transparent 1px 2%) bottom/100% 7px no-repeat}
+#lanes {margin:4px 0;background:repeating-linear-gradient(#2a2f37 0 29px,#1e222a 29px 32px)}
+#keyLane {height:23px;background:#30343d;border-radius:4px}
+#playhead {position:absolute;top:15px;bottom:11px;width:1px;pointer-events:none;background:white;z-index:3}
+#playhead::before {content:"";position:absolute;left:-5px;width:11px;height:12px;background:white;clip-path:polygon(0 0,100% 0,100% 65%,50% 100%,0 65%)}
+body .app #lanes button {position:absolute;height:29px;bottom:0;border:1px solid #328e89;background:#1b625f;overflow:hidden;text-overflow:ellipsis;text-align:left;border-radius:5px;color:#edfffd;cursor:grab}
+body .app #lanes .chosen {border:2px solid #6bf4dc;background:#206f69}
+body .app #lanes .fx-block {background:#514584;border-color:#8877cf;padding:0 22px 0 12px;touch-action:none}
+.fx-block i {position:absolute;top:0;bottom:0;width:8px;background:#ffffff24;cursor:ew-resize}
+.trim-left {left:0}.trim-right {right:0}
+.fx-block span {position:absolute;right:8px;top:0;line-height:27px;padding:0 4px;cursor:pointer}
+body .app .diamond,body .app .key-button {background:none;border:none;color:#aeb9cc;font-size:17px;width:22px;height:22px;padding:0;display:grid;place-content:center}
+body .app .diamond {position:absolute;transform:translateX(-50%);color:#ffd180;cursor:ew-resize;touch-action:none}
+body .app .key-button.recorded {color:#ffd180}
+body .app #motionScrub {margin:8px 0;width:100%;display:block}
+body .app dialog {background:#252933;color:#fff;padding:22px;width:min(640px,94vw);border:1px solid #46505c;border-radius:12px}
+dialog::backdrop {background:#0009}
+dialog form {display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+body .app dialog .motion-global-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-height:none}
+body .app dialog .credits {display:block;color:#b3bac5;font-size:11px;margin-top:15px}
+@media(max-width:1050px){
+body .app {grid-template-columns:224px minmax(0,1fr) 210px}
+body .app .timeline-console {grid-template-columns:minmax(0,1fr) auto}
+body .app .viewer-title {font-size:0}
+body .app .section,body .app #motionPanel {padding:10px}
+body .app .timeline-console button {padding-inline:6px}
+}
+@media(max-width:760px){
+html body {overflow:auto}
+body .app {height:auto;overflow:visible;grid-template-columns:1fr 1fr;grid-template-rows:48px 43vh auto 64vh}
+body .app main {grid-column:1/-1}
+body .app > aside {grid-row:4}
+body .app > aside.motion-sidebar {grid-column:2}
+body .app .timeline-console {grid-template-columns:minmax(0,1fr);grid-template-rows:34px 36px 36px auto}
+body .app .transport-controls {grid-row:1;grid-column:1;justify-content:center}
+.edit-tools {grid-row:2}.key-tools {grid-row:3}
+body .app .motion-actions {grid-row:4}
+body .app .motion-card-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+body .app > aside:not(.motion-sidebar) {height:100%;display:grid;min-height:0;overflow:hidden;position:relative;grid-template-rows:41px minmax(0,1fr);border:none}
+body .app > aside:not(.motion-sidebar) .panel-header {height:41px;min-height:0}
+body .app > aside:not(.motion-sidebar) .panel-scroll {overflow:auto;min-height:0}
+body .app #alignBar {color:#c6cdd8}
+body .app button.key-button,body .app button.diamond {display:grid;background:transparent;border:0;font-size:18px;line-height:1;padding:0;width:22px;height:22px;color:#96a4b5}
+body .app button.diamond {transform:translateX(-50%);color:#ffd180}
+body .app button.key-button.recorded {color:#ffd180}
+body .app :is(#pauseMotion,#resetMotion,#download) {background:#333944;color:#eff3fc;border-color:#434958}
+body .app #motionPanelHost {overflow:hidden}
+body .app .motion-card input:disabled+.motion-icon {background:#2b2e35;color:#717b8d}
+body .app #motionPanel .motion-phase-tab.is-active {color:var(--teal);background:#26403f}
+body .app .timeline-console .motion-actions {overflow:auto;max-height:none;height:100%}
+body .app .timeline-strip #motionScrub {accent-color:#54e2cf}
+body .app > aside:not(.motion-sidebar) {grid-row:2;box-shadow:none}
+body .app #motionPanel .motion-settings {min-width:0;width:calc(100% - 18px);padding:12px;box-shadow:0 6px 18px #0006}
+body .app .direction-row {display:flex;flex-wrap:wrap;gap:4px}
+body .app .direction-row span,body .app #motionSettingsState {background:transparent;color:#bfc8d6}
+body .app .direction-row label span {background:#363b46;color:#ddd;min-width:30px}
+body .app .direction-row input:checked+span {color:var(--teal);background:#284846}
+body .app .panel-header {border:0}
+@media(max-width:760px){body .app > aside:not(.motion-sidebar){grid-row:4}}
+body .app #motionSettingsState {display:none}
+body .app #closeMotion {padding:0 6px;height:23px;font-size:15px}
+body .app #canvas {cursor:move;touch-action:none}
+.text-block .trim-right {position:absolute;top:0;bottom:0;width:9px;background:#ffffff35;cursor:ew-resize;touch-action:none}
+body .app .timeline-console .timeline-strip {margin-bottom:6px}
+body .app .timeline-console .motion-actions {scrollbar-gutter:stable}
+body .app #lanes .fx-block:hover {background:#66579f}
+body .app input[type=color] {border:1px solid #454a54;background:#343944}
+body .app dialog .motion-global-controls label {color:#d8dfe7}
+body .app dialog .credits {background:transparent;border:0}
+body .app dialog .credits p {color:#a9b1c0}
+body.is-exporting .app {pointer-events:none}
+body .app #settings .motion-global-controls {background:#1d2027;color:#d9e1ee;border:1px solid #3d4451;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:none;padding:15px}
+body .app #settings .motion-global-controls > * {grid-area:auto;min-width:0}
+body .app #settings :is(#audioInputWrap,#audioControlPanel,#timecodeInputWrap) {grid-column:1/-1}
+body .app #settings :is(#audioControlPanel,#audioInput) {background:#292e38;color:#c8cfdd;border-color:#454e60}
+body .app #settings :is(.value,.credits strong,#audioTimeValue,.control-head span) {color:#dde4f1}
+body .app #settings .value {color:var(--teal)}
+body .app #settings textarea::placeholder {color:#a7b1bd}
+body .app #settings [hidden] {display:none!important}
+body .app .motion-card:not([aria-disabled=true]) {cursor:grab}
+body .app .motion-card:active {cursor:grabbing}
+#lanes.drop-target {outline:1px dashed var(--teal)}

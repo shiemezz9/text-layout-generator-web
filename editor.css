@@ -1,0 +1,153 @@
+body .app {
+  --left:clamp(265px,23vw,370px);
+  --right:clamp(238px,20vw,332px);
+  --bottom:clamp(282px,35vh,390px);
+  --resources:185px;
+  position:relative;
+  grid-template-columns:clamp(210px,var(--left),45vw) minmax(0,1fr) clamp(195px,var(--right),37vw);
+  grid-template-rows:44px minmax(0,1fr) clamp(185px,var(--bottom),calc(100dvh - 285px));
+  gap:7px;
+}
+body .app > aside:not(.motion-sidebar) {grid-template-rows:clamp(115px,var(--resources),55%) 6px auto minmax(0,1fr)}
+body .app > .grip,.grip {position:relative;touch-action:none;z-index:8;background:#111318;cursor:row-resize}
+body .app > .grip.left,body .app > .grip.right {width:7px;grid-row:2;grid-column:2;cursor:col-resize;background:#111318}
+body .app > .grip.left {justify-self:start;left:-7px}
+body .app > .grip.right {justify-self:end;right:-7px}
+body .app > .grip.bottom {grid-row:3;grid-column:1/-1;height:7px;top:-7px;background:#111318}
+body .app .grip:hover,body .app .grip:active {background:#328880}
+.grip::before {content:"";position:absolute;border-radius:4px;top:50%;left:50%;transform:translate(-50%,-50%);width:32px;height:3px;background:#56616f}
+.left.grip::before,.right.grip::before {width:3px;height:32px}
+#library {display:grid;grid-template-rows:auto auto minmax(0,1fr);padding:8px 12px 5px;gap:7px;min-height:0}
+.lib-head,.draft,#modeRow,#tabs,.asset,.layer-head,#zoomTools {display:flex;align-items:center;gap:7px}
+.lib-head,.layer-head {justify-content:space-between}
+body .app #library button,body .app #tabs button,body .app #zoomTools button {padding:0 7px;height:26px;font-size:12px}
+body .app #importAsset,body .app #tabs .chosen {background:#264441;border-color:#335955;color:var(--teal)}
+body .app #draftText {resize:none;height:42px;min-height:0;padding:3px 7px;font-size:12px;line-height:17px}
+body .app #storeText {height:40px;background:#54e2cf;color:#112321;font-weight:600}
+#assets {min-height:0;overflow:auto;color:#aab5c7;font-size:12px;padding-top:3px}
+.asset {padding:3px 6px;cursor:grab;color:#e1e6ee;background:#2b3039;border-radius:5px;margin-bottom:4px}
+.asset b {color:var(--teal);width:18px}
+.asset canvas {width:28px;height:22px}
+.asset span {flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body .app #assets button {padding:0 3px;background:none;border:none;height:20px;font-size:15px}
+#editorTools {padding:8px 12px 4px;display:grid;gap:7px;background:#252931}
+#modeRow strong {flex:none;font-size:12px}
+body .app #mode {flex:1;width:0;color:#e6f5f3;height:29px}
+body .app #tabs button {flex:1;background:transparent;border:0;padding:0}
+body .app #tabs button.chosen {color:var(--teal);background:#304443}
+body .app .panel-scroll .inactive,body .app #motionPanelHost[hidden],body .app #layerEditor[hidden],body .app .panel-scroll .section-title,body .app #position summary,body .app #timecodeInputWrap {display:none!important}
+body .app .panel-scroll .section,body .app #position {padding:9px 13px;gap:8px}
+body .app .panel-scroll label {gap:4px;margin:0;font-size:12px}
+body .app #textInput {height:46px;min-height:38px;font-size:14px;padding:4px 7px}
+body .app #alignBar {height:24px}
+body .app #arrangementSettings:not([hidden]),body .app #waveSettings:not([hidden]) {gap:6px}
+body .app .panel-scroll input[type=range] {margin:2px 0 6px}
+body .app .timeline-console {padding:5px 12px;gap:3px 9px;grid-template-rows:32px 33px minmax(0,1fr)}
+body .app .motion-actions {overflow:auto;overscroll-behavior:contain}
+body .app .timeline-strip {width:100%;max-width:none;min-width:0;box-sizing:border-box}
+#zoomTools {margin-left:auto;gap:3px}
+body .app #openSettings {margin-left:0}
+body .app #zoomTools button {font-size:13px}
+#joins {position:relative;z-index:2}
+body .app #joins .join {position:absolute;transform:translate(-50%,-30px);height:23px;background:#524532;color:#ffe5bc;border:1px solid #bb9964;font-size:11px;padding:0 5px}
+.media-lane {position:relative;background:#252b34;border-radius:4px;margin-top:4px;overflow:hidden}
+.media-lane:empty::before {content:attr(data-empty);color:#9ba7be;font-size:12px;line-height:30px;padding-left:10px}
+body .app .media-block {position:absolute;height:28px;border-radius:4px;touch-action:none;overflow:hidden;text-overflow:ellipsis;text-align:left;background:#434578;border:1px solid #7377af;cursor:grab;color:white}
+body .app #audioLane .media-block {background:#264565;border-color:#427da5}
+body .app .media-lane button.media-block.chosen {border:2px solid #73f2e3}
+.media-block canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.media-block i {position:absolute;top:0;bottom:0;width:8px;background:#ffffff36;cursor:ew-resize}
+#layerEditor {padding:12px 14px;display:grid;align-content:start;gap:12px;overflow:auto}
+#layerEditor output {float:right;color:var(--teal)}
+body .app #layerEditor label,body .app #transitionDialog label {display:grid;gap:5px}
+body .app #layerEditor select {width:100%}
+body .app #transitionDialog {width:min(360px,90vw)}
+body .app #transitionDialog input {height:32px;padding:5px}
+body .app #transitionDialog label {margin:14px 0}
+body .app #setTransition {background:var(--teal);color:#0d312c}
+body .app #ruler {position:sticky;top:0;z-index:4;background-color:#202329}
+body .app #playhead {top:19px;z-index:5}
+body .app #motionScrub {margin-bottom:3px}
+@media(max-width:1000px){body .app .timeline-console button {padding:0 5px}body .app .key-tools {gap:4px}}
+@media(max-width:760px){
+body .app {grid-template-columns:1fr 1fr;grid-template-rows:44px 40vh 350px 75vh}
+body .app > .grip {display:none}
+body .app .timeline-console {grid-template-rows:32px 33px 33px minmax(0,1fr)}
+}
+body .app :is(.lib-head,#modeRow,.layer-head,#transitionDialog) strong {color:#f1f4fa}
+body .app #assets {font-size:12px}
+body .app #draftText::placeholder {color:#aeb9cc}
+body .app #library #storeText {height:40px}
+body .app .panel-scroll #minSizeWrap {margin:0}
+body .app #layerEditor {display:grid;min-height:0}
+body .app {--resources:clamp(136px,calc(100vh - 662px),190px)}
+body .app #library {padding-block:6px;gap:5px}
+body .app > aside:not(.motion-sidebar) .panel-scroll {padding-bottom:0}
+body .app #joins {height:0}
+body .app #joins:not(:empty) {height:25px}
+body .app #joins .join {transform:translateX(-50%);top:2px}
+body .app #audioLane canvas {width:100%;height:100%;background:none;border-radius:0;box-shadow:none;opacity:.7}
+body .app .media-lane .media-block {background:#433f63;border-color:#686388;padding-left:12px;text-shadow:0 1px 2px #000}
+body .app #audioLane button.media-block {background:#1c4456;border-color:#32728c}
+body .app #position #alignBar[hidden] {display:none}
+body .app #layerEditor {gap:8px}
+body .app #layerEditor label {gap:2px}
+body .app #layerEditor input[type=range] {margin:4px 0}
+body .app #layerEditor select {height:27px}
+body .app #layerEditor .layer-head strong {color:#d3dce9}
+body .app #library #assets .asset:last-child {margin-bottom:0}
+body .app .timeline-console .motion-actions {scrollbar-width:auto}
+body .app #layout #waveSettings:not([hidden]) {grid-template-columns:repeat(2,minmax(0,1fr))}
+body .app #layout #waveSettings .field-hint {display:none}
+body .app #layout #waveSettings .control-head {flex-wrap:wrap;gap:0 4px}
+body .app #layout #waveSettings .value {font-size:10px}
+body .app #layout #waveSettings button.key-button {width:18px}
+body .app #arrangementSettings:not([hidden]) {gap:5px}
+@media(max-height:820px){
+body .app .panel-scroll #layout {padding-block:6px}
+body .app .panel-scroll #textInput {height:38px}
+body .app #editorTools {gap:4px;padding-top:5px}
+body .app #layout #arrangementSettings:not([hidden]) {gap:2px}
+body .app #arrangementSettings label {gap:2px}
+}
+body .app .timeline-console .timeline-strip {height:auto;min-height:0}
+body .app .timeline-strip #playhead {bottom:9px;background:#f7faff;width:1px}
+body .app #zoomTools button {min-width:27px}
+body .app #ruler {touch-action:none}
+body .app .media-lane {touch-action:none}
+body .app #layerEditor[hidden],body .app #motionPanelHost[hidden] {display:none!important}
+body .app #motionPanel {
+  grid-template-rows:auto minmax(0,1fr);
+  overflow:hidden;
+  align-content:stretch;
+  padding:10px 0 0;
+  gap:8px;
+}
+body .app #motionPanel .motion-phase-tabs {position:static;margin:0 12px}
+body .app #motionPanel .motion-layout {position:relative;display:block;min-height:0;height:100%;overflow:hidden}
+body .app #motionPanel .motion-groups {height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 12px 16px;align-content:start}
+body .app #motionPanel .motion-settings {position:absolute;max-height:calc(100% - 16px);overscroll-behavior:contain}
+body .app #pngChoice {width:min(385px,94vw);padding:20px}
+body .app #pngChoice strong {font-size:15px}
+body .app #pngTime {font:13px "Microsoft YaHei UI";color:#c4cedb;margin:10px 0 18px}
+.png-actions,.point-toolbar {display:flex;gap:8px;align-items:center}
+body .app .png-actions button {flex:1;height:37px}
+body .app #pngClear {color:#13262b;background:var(--teal);border:0}
+body .app #pointIndexWrap {gap:6px;min-width:0}
+body .app #pointIndex {flex:1;min-width:0;height:30px}
+body .app #pointKey {padding:0 7px;color:#ffd180}
+body .app #pointSliders>div:not([hidden]) {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+body .app #pointSliders .control-head {gap:2px;font-size:11px}
+body .app #pointSliders .value {font-size:11px}
+body .app #pointSliders .key-button {width:17px}
+body .app #pointSliders label {min-width:0}
+body .app #pointSliders input {min-width:0}
+body .app #layout #arrangementSettings:has(#pointIndexWrap[style*="grid"]) {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}
+body .app #layout #pointIndexWrap,body .app #layout #layoutSizeWrap {grid-column:1/-1}
+body .app #layout #pointIndexWrap {grid-row:1}
+body .app #arrangementSettings .control-head {flex-wrap:wrap;gap:1px 3px}
+body .app #arrangementSettings label {min-width:0}
+body .app #library .asset b {width:auto;min-width:18px;font-size:11px}
+body .app #settings #videoAlphaWrap {grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+body .app #settings #videoAlphaWrap small {color:#acb7cb;font-size:11px}
+body .app #settings #videoAlphaWrap:has(:checked) span {color:var(--teal)}
