@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
@@ -3298,6 +3298,13 @@
         min-height: 92px;
       }
     }
+    #alignBar {display:flex;gap:4px;align-items:center;margin:10px 0}
+    #alignBar::before {content:"文字对齐";font-size:13px;margin-right:auto}
+    #alignBar button {width:42px;height:40px;padding:0;display:grid;place-items:center}
+    #alignBar button[aria-pressed="true"] {background:#534024;border-color:var(--accent)}
+    #alignBar svg {width:20px;height:20px}
+    #alignBar[hidden] {display:none}
+    #arrangementSettings:not([hidden]), #waveSettings:not([hidden]) {display:grid;gap:12px}
   </style>
 </head>
 <body>
@@ -3327,8 +3334,55 @@
             <option value="depthFloat">5. 立体漂浮</option>
             <option value="image">6. 图片轮廓框字</option>
             <option value="imageFill">7. 图片填充字</option>
+            <option value="wave">8. 波浪文字</option>
+            <option value="stones">9. 文字绕石</option>
+            <option value="fracture">10. 断层文字</option>
+            <option value="scatter">11. 随机飞散</option>
+            <option value="zipper">12. 拉链文字</option>
           </select>
         </label>
+        <div id="alignBar" role="group" aria-label="文字对齐">
+          <input id="textAlignMode" type="hidden" value="auto">
+        </div>
+        <div id="arrangementSettings" hidden>
+          <label id="faultSizeRandomWrap"><span class="control-head"><span>随机字号幅度</span><span class="value" id="faultSizeRandomValue"></span></span><input type="range" id="faultSizeRandom" min="0" max="80" value="0"></label>
+          <label id="faultBlurWrap"><span class="control-head"><span>随机模糊上限</span><span class="value" id="faultBlurValue"></span></span><input type="range" id="faultBlur" min="0" max="20" step=".5" value="0"></label>
+          <label id="layoutSizeWrap"><span class="control-head"><span>文字大小</span><span class="value" id="layoutSizeValue"></span></span><input id="layoutSize" type="range" min="14" max="140" value="60" /></label>
+          <label id="pointCountWrap"><span class="control-head"><span>位置数量</span><span class="value" id="pointCountValue"></span></span><input id="pointCount" type="range" min="1" max="8" value="2" /></label>
+          <label id="pointRadiusWrap"><span class="control-head"><span>影响范围</span><span class="value" id="pointRadiusValue"></span></span><input id="pointRadius" type="range" min="0" max="45" value="18" /></label>
+          <label id="scatterBlurWrap"><span class="control-head"><span>范围内随机模糊上限</span><span class="value" id="scatterBlurValue"></span></span><input id="scatterBlur" type="range" min="0" max="20" step="0.5" value="5" /></label>
+          <label id="scatterPowerWrap"><span class="control-head"><span>飞散距离</span><span class="value" id="scatterPowerValue"></span></span><input id="scatterPower" type="range" min="0" max="30" value="10" /></label>
+          <label id="faultCountWrap"><span class="control-head"><span>断层数量</span><span class="value" id="faultCountValue"></span></span><input id="faultCount" type="range" min="1" max="6" value="2" /></label>
+          <label id="faultShiftWrap"><span class="control-head"><span>断层错开距离</span><span class="value" id="faultShiftValue"></span></span><input id="faultShift" type="range" min="0" max="50" value="16" /></label>
+          <label id="zipStartWrap"><span class="control-head"><span>开始分开的位置</span><span class="value" id="zipStartValue"></span></span><input id="zipStart" type="range" min="0" max="90" value="35" /></label>
+          <label id="zipOpenWrap"><span class="control-head"><span>拉链张开程度</span><span class="value" id="zipOpenValue"></span></span><input id="zipOpen" type="range" min="0" max="80" value="35" /></label>
+          <label id="faultScopeWrap">断裂对象<select id="faultScope"><option value="paragraph">整段文字</option><option value="glyph">每个字单独断裂</option></select></label>
+          <label id="pointIndexWrap">编辑哪个位置<select id="pointIndex"></select><span class="field-hint">点击或拖动画布，移动所选位置。点击「随机生成」重新分布所有位置。</span></label>
+          <input type="hidden" id="stonePoints" value="[]" />
+          <input type="hidden" id="scatterPoints" value="[]" />
+        </div>
+        <div id="waveSettings" hidden>
+          <p class="field-hint">每次换行开始一条新波浪。频次控制一行起伏几次，幅度控制波峰高度。</p>
+          <label><span class="control-head"><span>波浪频次</span><span class="value" id="waveCyclesValue"></span></span>
+            <input id="waveCycles" type="range" min="0.25" max="4" step="0.25" value="1" />
+          </label>
+          <label><span class="control-head"><span>波浪幅度</span><span class="value" id="waveAmpValue"></span></span>
+            <input id="waveAmp" type="range" min="0" max="25" step="1" value="9" />
+          </label>
+          <label><span class="control-head"><span>整体倾斜角度</span><span class="value" id="waveAngleValue"></span></span>
+            <input id="waveAngle" type="range" min="-90" max="90" step="1" value="15" />
+          </label>
+          <label><span class="control-head"><span>文字大小</span><span class="value" id="waveSizeValue"></span></span>
+            <input id="waveSize" type="range" min="12" max="160" step="1" value="64" />
+          </label>
+          <label><span class="control-head"><span>行距</span><span class="value" id="waveGapValue"></span></span>
+            <input id="waveGap" type="range" min="1" max="5" step="0.1" value="2" />
+          </label>
+          <label><span class="control-head"><span>逐行错开起点</span><span class="value" id="waveOffsetValue"></span></span>
+            <input id="waveOffset" type="range" min="-50" max="50" step="1" value="0" />
+            <span class="field-hint">以一个波长为单位。负值逐行向左，正值逐行向右，0 保持原位。</span>
+          </label>
+        </div>
         <label id="axisWrap">
           中轴方向
           <span class="segmented">
@@ -3869,6 +3923,10 @@
     const motionPanelPlaceholder = document.createComment("motion-panel-placeholder");
     const controls = {};
     const ids = [
+      "scatterBlur",
+      "textAlignMode", "faultSizeRandom", "faultBlur",
+      "layoutSize", "pointCount", "pointRadius", "scatterPower", "faultCount", "faultShift", "zipStart", "zipOpen", "faultScope", "stonePoints", "scatterPoints",
+      "waveCycles", "waveAmp", "waveAngle", "waveSize", "waveGap", "waveOffset",
       "textInput", "mode", "bgColor", "fontColor", "fontFamily", "localFontButton", "localFontInput", "count",
       "minSize", "maxSize", "rotation", "blur", "spread", "padding", "axisBox", "axisBoxChance", "axisLine", "axisLineColor",
       "tearLetterSpacing", "tearLineSpacing", "tearBlurRadius", "depthXRotation", "depthYRotation", "depthZRotation",
@@ -4070,6 +4128,22 @@
     }
 
     const valueLabels = {
+      scatterBlur: " px",
+      faultSizeRandom: "%", faultBlur: " px",
+      layoutSize: " px",
+      pointCount: " 个",
+      pointRadius: "%",
+      scatterPower: "%",
+      faultCount: " 处",
+      faultShift: " px",
+      zipStart: "%",
+      zipOpen: "%",
+      waveCycles: " 周期",
+      waveAmp: "%",
+      waveAngle: "°",
+      waveSize: " px",
+      waveGap: " 倍字号",
+      waveOffset: "% 波长",
       count: "",
       minSize: "px",
       maxSize: "px",
@@ -7368,6 +7442,337 @@
       return points;
     }
 
+    const pointIndex = document.getElementById("pointIndex");
+    function pointStore(mode) {
+      return mode === "stones" ? controls.stonePoints : controls.scatterPoints;
+    }
+
+    function arrangementPoints(mode, bounds) {
+      const count = num("pointCount");
+      if (pointIndex.options.length !== count) {
+        const oldIndex = Number(pointIndex.value);
+        pointIndex.replaceChildren(...Array.from({length: count}, (_, i) => new Option("位置 " + (i + 1), i)));
+        pointIndex.value = String(Math.min(oldIndex, count - 1));
+      }
+      const saved = JSON.parse(pointStore(mode).value);
+      const random = mulberry32(num("seed"));
+      return Array.from({length: count}, (_, i) => {
+        const x = bounds.x + bounds.w * (.1 + .8 * random());
+        const y = bounds.y + bounds.h * (.1 + .8 * random());
+        return saved[i] ? {x: saved[i].x * canvas.width, y: saved[i].y * canvas.height} : {x, y};
+      });
+    }
+
+    function movePoint(event) {
+      const mode = controls.mode.value;
+      if (mode !== "stones" && mode !== "scatter") return;
+      const rect = canvas.getBoundingClientRect();
+      const scale = Math.min(rect.width / canvas.width, rect.height / canvas.height);
+      const w = canvas.width * scale, h = canvas.height * scale;
+      const x = (event.clientX - rect.left - (rect.width - w) / 2) / w;
+      const y = (event.clientY - rect.top - (rect.height - h) / 2) / h;
+      const store = pointStore(mode);
+      const points = JSON.parse(store.value);
+      points[Number(pointIndex.value)] = {x: clamp(x,0,1), y: clamp(y,0,1)};
+      store.value = JSON.stringify(points);
+      queueDraw();
+    }
+    canvas.addEventListener("pointerdown", event => {
+      if (!["stones", "scatter"].includes(controls.mode.value)) return;
+      canvas.setPointerCapture(event.pointerId);
+      movePoint(event);
+    });
+    canvas.addEventListener("pointermove", event => {
+      if (canvas.hasPointerCapture(event.pointerId)) movePoint(event);
+    });
+    document.getElementById("randomize").addEventListener("click", () => {
+      if (["stones","scatter"].includes(controls.mode.value)) pointStore(controls.mode.value).value = "[]";
+    });
+
+    // 每次从同一张透明图取两侧的笔画，再沿切线向相反方向移动。
+    function splitInk(layer, scratch, x, y, angle, shift) {
+      const width = layer.width, height = layer.height;
+      const reach = 3 * Math.hypot(width, height);
+      const dx = Math.cos(angle), dy = Math.sin(angle);
+      const src = scratch.getContext("2d"), dst = layer.getContext("2d");
+      src.clearRect(0,0,width,height);
+      src.drawImage(layer,0,0);
+      dst.clearRect(0,0,width,height);
+      for (const side of [-1, 1]) {
+        dst.save();
+        dst.translate(side * Math.round(shift * dx), side * Math.round(shift * dy));
+        dst.beginPath();
+        dst.moveTo(x-reach*dx, y-reach*dy);
+        dst.lineTo(x+reach*dx, y+reach*dy);
+        dst.lineTo(x+reach*dx-side*reach*dy, y+reach*dy+side*reach*dx);
+        dst.lineTo(x-reach*dx-side*reach*dy, y-reach*dy+side*reach*dx);
+        dst.closePath(); dst.clip();
+        dst.drawImage(scratch,0,0);
+        dst.restore();
+      }
+    }
+
+    function drawFracture(items, size, bounds, rng) {
+      if (!items.length) return;
+      const individual = controls.faultScope.value === "glyph";
+      const count = num("faultCount");
+      const shift = Math.min(num("faultShift") * outputScale, size * (individual ? .22 : .8)) / 2;
+      const maxBlur = num("faultBlur") * outputScale;
+      const side = 2 * Math.ceil(size * 1.4 + count * shift + maxBlur * 3);
+      const styleRng = mulberry32(num("seed") + 9401);
+      const layer = document.createElement("canvas"), scratch = document.createElement("canvas");
+      scratch.width = layer.width = individual ? side : canvas.width;
+      scratch.height = layer.height = individual ? side : canvas.height;
+      const ink = layer.getContext("2d");
+      ink.font = `${(controls.fontFamily.selectedOptions[0]?.dataset.weight || "400")} ${size}px ${fontStack()}`;
+      ink.textBaseline = "middle"; ink.textAlign = "center";
+      for (const item of items) {
+        const glyphSize = size * (1 + (styleRng() - .5) * num("faultSizeRandom") / 100);
+        const blur = maxBlur ? styleRng()*maxBlur : 0;
+        const motion = motionTransform(item.x, item.y, glyphSize, 1, blur, 0, drawMotionIndex++);
+        ink.fillStyle = controls.fontColor.value;
+        if (individual) {
+          ink.clearRect(0,0,side,side);
+          ink.font = `${controls.fontFamily.selectedOptions[0]?.dataset.weight || "400"} ${glyphSize}px ${fontStack()}`;
+          ink.fillText(item.char, side/2, side/2);
+        }
+        if (individual) {
+          for (let k=0; k<count; k++) splitInk(layer,scratch,side/2 + (rng()-.5)*size*.46,
+            side/2 + (rng()-.5)*size*.46,rng()*Math.PI,shift);
+        }
+        const target = individual ? ctx : ink;
+        for (const frame of [...ghostLayers(motion), motion]) {
+          target.save();
+          target.translate(frame.x, frame.y);
+          target.rotate(motion.angle);
+          target.scale(motion.scaleX, motion.scaleY);
+          target.globalAlpha = frame.alpha;
+          target.filter = frame.blur > 0 ? `blur(${frame.blur}px)` : "none";
+          if (individual) {
+            const extent = side * motion.size / glyphSize;
+            target.drawImage(layer, -extent/2, -extent/2, extent, extent);
+          } else {
+            target.font = `${controls.fontFamily.selectedOptions[0]?.dataset.weight || "400"} ${motion.size}px ${fontStack()}`;
+            target.fillText(item.char, 0, 0);
+          }
+          target.restore();
+        }
+      }
+      if (!individual) {
+        const direction = rng() < .5 ? -1 : 1;
+        for (let k=0; k<count; k++) {
+          const x = bounds.x + bounds.w * (k + .15 + rng()*.7)/count;
+          const y = bounds.y + bounds.h * (.2 + rng()*.6);
+          const angle = (.24+.52*rng())*Math.PI;
+          // 两种方向分配同样的位移总量，奇数条切线也不会累积倾斜。
+          const groupSize = k%2 ? Math.floor(count/2) : Math.ceil(count/2);
+          const budget = Math.round(shift * Math.max(1,Math.floor(count/2)));
+          const index = Math.floor(k/2);
+          const stepY = Math.round((index+1)*budget/groupSize)-Math.round(index*budget/groupSize);
+          splitInk(layer,scratch,x,y,angle,direction*(k%2?-1:1)*stepY/Math.sin(angle));
+        }
+        ctx.drawImage(layer,0,0);
+      }
+    }
+
+    const alignBar=document.getElementById("alignBar");
+    for(const [value,x] of [["left",3],["center",6],["right",9]]) {
+      const b=document.createElement("button");
+      b.type="button"; b.dataset.value=value;
+      b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18 M${x} 9h12 M3 14h18 M${x} 19h12" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+      b.onclick=()=>{controls.textAlignMode.value=value;queueDraw();};
+      alignBar.append(b);
+    }
+    function alignedStart(low,high,original) {
+      if(high<low) return original;
+      switch(controls.textAlignMode.value){
+        case "left":return low;
+        case "right":return high;
+        case "center":return (low+high)/2;
+        default:return original;
+      }
+    }
+    function updateAlignBar(vertical) {
+      alignBar.classList.toggle("vertical",vertical);
+      for(const b of alignBar.querySelectorAll("button")) {
+        const v=b.dataset.value;
+        b.title=v==="center"?"居中":v==="left"?(vertical?"上对齐":"左对齐"):(vertical?"下对齐":"右对齐");
+        b.setAttribute("aria-label",b.title);
+        b.setAttribute("aria-pressed",String(v===controls.textAlignMode.value));
+      }
+    }
+    function separateStoneRows(items,size) {
+      ctx.save(); ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.font=`${(controls.fontFamily.selectedOptions[0]?.dataset.weight || "400")} ${size}px ${fontStack()}`;
+      const bins=new Map(), gap=size*.12+outputScale;
+      let previousRow=-1, previousRight=-Infinity;
+      let top=Infinity,bottom=-Infinity,left=Infinity,right=-Infinity;
+      for(const item of items) {
+        const m=ctx.measureText(item.char);
+        const w=Math.max(m.actualBoundingBoxLeft,m.actualBoundingBoxRight,size*.22);
+        const h=Math.max(m.actualBoundingBoxAscent,m.actualBoundingBoxDescent,size*.35);
+        const cos=Math.abs(Math.cos(item.angle)),sin=Math.abs(Math.sin(item.angle));
+        const rx=w*cos+h*sin,ry=w*sin+h*cos;
+        if(item.row!==previousRow){previousRight=-Infinity;previousRow=item.row;}
+        item.x=Math.max(item.x,previousRight+gap+rx);previousRight=item.x+rx;
+        const first=Math.floor((item.x-rx-gap)/size),last=Math.floor((item.x+rx+gap)/size);
+        for(let b=first;b<=last;b++){
+          for(const box of bins.get(b)||[]){
+            if(box.row!==item.row && box.right+gap>item.x-rx && box.left-gap<item.x+rx)
+              item.y=Math.max(item.y,box.bottom+gap+ry);
+          }
+        }
+        const box={row:item.row,left:item.x-rx,right:item.x+rx,bottom:item.y+ry};
+        for(let b=first;b<=last;b++){if(!bins.has(b))bins.set(b,[]);bins.get(b).push(box);}
+        top=Math.min(top,item.y-ry);bottom=Math.max(bottom,box.bottom);
+        left=Math.min(left,box.left);right=Math.max(right,box.right);
+      }
+      ctx.restore();
+      const fit=Math.min(1,.96*canvas.height/(bottom-top),.96*canvas.width/(right-left));
+      const dx=clamp(0,canvas.width*.02-left*fit,canvas.width*.98-right*fit);
+      const dy=clamp(0,canvas.height*.02-top*fit,canvas.height*.98-bottom*fit);
+      for(const item of items){item.x=item.x*fit+dx;item.y=item.y*fit+dy;}
+      return size*fit;
+    }
+
+    function drawArrangement(mode, rng) {
+      const segmenter = new Intl.Segmenter(undefined, {granularity:"grapheme"});
+      const rows = controls.textInput.value.split("\n").map(row => Array.from(segmenter.segment(row), s => s.segment));
+      const longest = rows.reduce((max,row)=>Math.max(max,row.length),0);
+      if (!longest) return;
+      const zipper = mode === "zipper";
+      const step = zipper || mode==="stones" ? 1.65 : 1.12;
+      let size = Math.min(num("layoutSize") * outputScale, canvas.width * .82 / (step*longest),
+        canvas.height * (zipper ? .64 : .72) / (rows.length * 1.6));
+      const advance = size * step;
+      const rowHeight = zipper ? canvas.height * .8 / rows.length : size * 1.6;
+      const bounds = {w:longest*advance,h:(rows.length-1)*rowHeight+size};
+      bounds.x = (canvas.width-bounds.w)/2; bounds.y = (canvas.height-bounds.h)/2;
+      bounds.x = alignedStart(canvas.width*.09,canvas.width*.91-bounds.w,bounds.x);
+      const points = ["stones","scatter"].includes(mode) ? arrangementPoints(mode,bounds) : [];
+      const radius = Math.min(canvas.width,canvas.height) * num("pointRadius") / 100;
+      const force = Math.min(canvas.width,canvas.height) * num("scatterPower") / 100;
+      const blurRng = mulberry32(num("seed") + 8327);
+      const items = [];
+      rows.forEach((chars,row) => {
+        const line = chars.map((char,index) => {
+          const baseX = alignedStart(canvas.width*.09,canvas.width*.91-chars.length*advance,
+            (canvas.width-chars.length*advance)/2)+(index+.5)*advance;
+          const baseY = canvas.height/2 + (row - (rows.length-1)/2)*rowHeight;
+          let x=baseX, y=baseY, angle=0;
+          let influence = 0;
+          for (const p of points) {
+            if (radius === 0) break;
+            const dx=baseX-p.x, dy=baseY-p.y;
+            if (mode === "stones") {
+              const bump=(dy<0?-1:1)*Math.max(0,radius-Math.abs(dy))*Math.exp(-2*dx*dx/(radius*radius));
+              if (Math.abs(bump)>Math.abs(y-baseY)) {
+                y=baseY+bump; angle=-4*dx*bump/(radius*radius);
+              }
+            } else {
+              const weight=Math.max(0,1-Math.hypot(dx,dy)/radius);
+              influence=Math.max(influence,weight);
+              const direction=Math.atan2(dy,dx)+(rng()-.5)*Math.PI*1.5;
+              const travel=weight*force*(.45+.55*rng());
+              x+=travel*Math.cos(direction); y+=travel*Math.sin(direction);
+              angle+=(rng()-.5)*2*weight*force/radius;
+            }
+          }
+          if (mode==="stones") angle=Math.atan(angle);
+          if (zipper) {
+            const start=num("zipStart")/100;
+            const progress=Math.max(0,index/Math.max(1,chars.length-1)-start)/(1-start);
+            const height=Math.min(rowHeight*.43,advance*chars.length*.35)*num("zipOpen")/80;
+            const sign=index%2?1:-1;
+            y+=sign*height*progress*progress;
+            angle=Math.atan(sign*2*height*progress/(Math.max(1,chars.length-1)*advance*(1-start)));
+          }
+          const blur = influence * blurRng() * num("scatterBlur") * outputScale;
+          return {char,x,y,angle,row,blur};
+        });
+        for (const glyph of line) items.push(glyph);
+        if (zipper && controls.axisLine.checked && line.length>1) {
+          const first = items.length - line.length;
+          const positions = line.map((p, i) => motionTransform(p.x, p.y, size, 1, 0, p.angle, first+i));
+          ctx.save();
+          ctx.strokeStyle = controls.axisLineColor.value;
+          ctx.lineWidth = 2*outputScale;
+          ctx.globalAlpha = .82 * positions.reduce((sum,p) => sum+p.alpha,0) / line.length;
+          ctx.beginPath();
+          ctx.moveTo(positions[0].x,positions[0].y);
+          for (const p of positions.slice(1)) ctx.lineTo(p.x,p.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+      if (mode==="fracture") {drawFracture(items,size,bounds,rng); return;}
+      if (mode==="stones") size = separateStoneRows(items,size);
+      for(const item of items) {
+        if(zipper && controls.axisBox.checked && item.char.trim() && rng()*100<num("axisBoxChance"))
+          drawBoxedText(item.char,item.x,item.y,size,item.angle,1);
+        else drawText(item.char,item.x,item.y,size,item.angle,1,item.blur);
+      }
+    }
+
+    function drawWave() {
+      const size = num("waveSize") * outputScale;
+      const amplitude = num("waveAmp") / 100;
+      const frequency = 2 * Math.PI * num("waveCycles");
+      const rotation = num("waveAngle") * Math.PI / 180;
+      const cos = Math.cos(rotation), sin = Math.sin(rotation);
+      // 按曲线长度分配字符，让斜坡上的字距与波峰处接近。
+      const samples = 512;
+      const heightAt = t => amplitude * Math.sin(t * frequency);
+      function measureWave(start) {
+        const lengths = [0];
+        for (let i = 1; i <= samples; i++) {
+          lengths.push(lengths[i - 1] + Math.hypot(1 / samples, heightAt(start + i / samples) - heightAt(start + (i - 1) / samples)));
+        }
+        return lengths;
+      }
+      const baseLengths = measureWave(0);
+      ctx.font = `${(controls.fontFamily.selectedOptions[0]?.dataset.weight || "400")} ${size}px ${fontStack()}`;
+      const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+      const lines = controls.textInput.value.split("\n").map(row => {
+        const chars = Array.from(segmenter.segment(row), part => part.segment);
+        const widths = chars.map(char => ctx.measureText(char).width);
+        return { chars, widths, length: widths.reduce((sum, w) => sum + w, 0) };
+      });
+      const longest = lines.reduce((max, line) => Math.max(max, line.length), 0);
+      if (!longest) return;
+      const span = longest / baseLengths[samples];
+      const slope = amplitude * frequency;
+      const rowSpacing = size * num("waveGap") * Math.hypot(1, slope);
+      const items = [];
+      let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+      lines.forEach(({ chars, widths, length }, row) => {
+        if (!chars.length) return;
+        const start = row * num("waveOffset") / (100 * num("waveCycles"));
+        const lengths = start === 0 ? baseLengths : measureWave(start);
+        const rowSpan = longest / lengths[samples];
+        let distance = alignedStart(0, longest-length, (longest-length)/2);
+        let i = 1;
+        chars.forEach((char, j) => {
+          const target = (distance + widths[j] / 2) / rowSpan;
+          distance += widths[j];
+          while (i < samples && lengths[i] < target) i++;
+          const t = start + (i - 1 + (target - lengths[i - 1]) / (lengths[i] - lengths[i - 1])) / samples;
+          const x = span * t, y = span * heightAt(t) + row * rowSpacing;
+          const px = x * cos - y * sin, py = x * sin + y * cos;
+          const angle = rotation + Math.atan(slope * Math.cos(frequency * t));
+          const radius = Math.hypot(widths[j], size * 1.25) / 2;
+          left = Math.min(left, px - radius); right = Math.max(right, px + radius);
+          top = Math.min(top, py - radius); bottom = Math.max(bottom, py + radius);
+          items.push({char, px, py, angle, row});
+        });
+      });
+      const fit = Math.min(1, canvas.width * .94 / (right - left), canvas.height * .94 / (bottom - top));
+      for (const {char, px, py, angle, row} of items) {
+        drawText(char, alignedStart(canvas.width*.03,canvas.width*.97-(right-left)*fit,(canvas.width-(right-left)*fit)/2) + (px-left)*fit,
+          canvas.height / 2 + (py - (top + bottom) / 2) * fit, size * fit, angle, 1, 0);
+      }
+    }
+
     function render(transparent = false, guides = true) {
       renderGuides = guides;
       renderTransparentFrame = transparent;
@@ -7430,6 +7835,30 @@
       document.getElementById("glitchWrap").style.display = "flex";
       showControl("glitchAmountWrap", controls.glitch.checked);
 
+
+      const wave = mode === "wave";
+      const newMode = ["stones", "scatter", "fracture", "zipper"].includes(mode);
+      canvas.style.touchAction = mode === "stones" || mode === "scatter" ? "none" : "";
+      canvas.style.cursor = mode === "stones" || mode === "scatter" ? "crosshair" : "";
+      document.getElementById("arrangementSettings").hidden = !newMode;
+      if (newMode) {
+        for (const id of ["strictInputCountWrap", "strictInputOrderWrap", "minSizeWrap", "maxSizeWrap", "countWrap"]) showControl(id, false);
+        for (const id of ["pointIndex", "pointRadius", "pointCount"]) showControl(id+"Wrap", mode === "stones" || mode === "scatter");
+        for (const id of ["faultScope", "faultCount", "faultShift", "faultSizeRandom", "faultBlur"]) showControl(id+"Wrap", mode === "fracture");
+        for (const id of ["zipStart", "zipOpen"]) showControl(id+"Wrap", mode === "zipper");
+        showControl("scatterPowerWrap", mode === "scatter");
+        showControl("scatterBlurWrap", mode === "scatter");
+        if (mode === "zipper") {
+          showControl("axisBoxWrap", true); showControl("axisBoxChanceWrap", controls.axisBox.checked);
+          showControl("axisLineWrap", true); showControl("axisLineColorWrap", controls.axisLine.checked);
+        }
+      }
+      alignBar.hidden = !wave && !newMode;
+      if (!alignBar.hidden) updateAlignBar(false);
+      document.getElementById("waveSettings").hidden = !wave;
+      if (wave) {
+        for (const id of ["strictInputCountWrap","strictInputOrderWrap","minSizeWrap","maxSizeWrap","countWrap","seedWrap"]) showControl(id,false);
+      }
       const editingMotion = Boolean(activeMotionKey);
       const editingRain = activeMotionKey === "rainColumn" && mode === "rain" && controls.rainColumnMotionToggle.checked;
       const editingBarrage = activeMotionKey === "barrageRow" && mode === "barrage" && controls.barrageRowMotionToggle.checked;
@@ -7457,6 +7886,8 @@
       controlsDirty = false;
       }
 
+      if (mode === "wave") drawWave();
+      if (["stones","scatter","fracture","zipper"].includes(mode)) drawArrangement(mode,rng);
       if (mode === "axis") drawAxisMode(rng, chars);
       if (mode === "rain") drawRainMode(rng, chars);
       if (mode === "barrage") drawBarrageMode(rng, chars);
