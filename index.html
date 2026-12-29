@@ -3306,7 +3306,7 @@
     #arrangementSettings:not([hidden]), #waveSettings:not([hidden]) {display:grid;gap:12px}
   </style>
   <link rel="stylesheet" href="studio.css">
-  <link rel="stylesheet" href="editor.css">
+  <link rel="stylesheet" href="editor.css?v=gif1">
 </head>
 <body>
   <div class="app">
@@ -3776,6 +3776,7 @@
           <button id="previewMotion" type="button">预览</button>
           <button id="randomize">随机</button>
           <button id="download">下载 PNG</button>
+          <button id="exportGif" type="button">导出 GIF</button>
         </div>
       </header>
       <div class="viewer-title">画布预览</div>
@@ -8275,8 +8276,10 @@
   <script src="studio.js"></script>
   <script src="points.js"></script>
   <script src="editor.js"></script>
-  <script src="media.js"></script>
+  <script src="media.js?v=examples2"></script>
   <script src="transitions.js"></script>
+  <script defer src="gifenc.js"></script>
+  <script defer src="gif-export.js"></script>
   <script>
     repairLabels();
     applyRuntimeMode();
