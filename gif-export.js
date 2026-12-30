@@ -13,7 +13,7 @@
       </label>
     </div>
     <label class="gif-alpha"><input id="gifAlpha" type="checkbox">透明背景（移除底色和背景图片）</label>
-    <p>完整时间轴 · 无限循环 · 无声音<br>透明 GIF 不支持半透明，模糊边缘可能变硬。</p>
+    <p>完整时间轴 · 无限循环 · 无声音<br>透明 GIF 用细小网点表现淡化。保留完整半透明请导出透明 WebM。</p>
     <progress hidden max="1"></progress>
     <footer><output aria-live="polite"></output><button id="gifSave" type="button">开始导出</button></footer>`;
   document.querySelector(".app").append(dialog);
@@ -35,13 +35,25 @@
     dialog.showModal();
   };
 
+  // GIF 只有透明和不透明两种状态。固定网点的位置，透明度只决定显示多少个点。
+  const bayer=[
+     0,32, 8,40, 2,34,10,42, 48,16,56,24,50,18,58,26,
+    12,44, 4,36,14,46, 6,38, 60,28,52,20,62,30,54,22,
+     3,35,11,43, 1,33, 9,41, 51,19,59,27,49,17,57,25,
+    15,47, 7,39,13,45, 5,37, 63,31,55,23,61,29,53,21
+  ];
   function writeGifFrame(encoder,pixels,width,height,transparent,delay){
     const palette=gifenc.quantize(pixels,transparent?255:256);
     const indexed=gifenc.applyPalette(pixels,palette);
     // 给透明像素单独保留第 0 号颜色，避免把黑色文字也变透明。
     if(transparent){
       palette.unshift([0,0,0]);
-      for(let i=0;i<indexed.length;i++)indexed[i]=pixels[4*i+3]<128?0:indexed[i]+1;
+      for(let y=0,i=0;y<height;y++){
+        const row=(y%8)*8;
+        for(let x=0;x<width;x++,i++){
+          indexed[i]=pixels[4*i+3] > 4*bayer[row+x%8]+2 ? indexed[i]+1 : 0;
+        }
+      }
     }
     encoder.writeFrame(indexed,width,height,{palette,delay,repeat:0,transparent,transparentIndex:0,dispose:transparent?2:1});
   }
