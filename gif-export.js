@@ -79,12 +79,15 @@
       for(let i=0;i<count;i++){
         if(!dialog.open)return;
         setAnimationTime(i*duration/count/100);
-        render(transparent,false);
+        render(transparent,false,transparent);
         context.clearRect(0,0,width,height);
         context.drawImage(canvas,0,0,width,height);
         // GIF 以百分之一秒计时。按累计时间取整，避免每帧的误差越积越多。
         const delay=10*(Math.round((i+1)*duration/count)-Math.round(i*duration/count));
-        writeGifFrame(encoder,context.getImageData(0,0,width,height).data,width,height,transparent,delay);
+        const pixels=context.getImageData(0,0,width,height).data;
+        // 在最终尺寸上处理闪隐，避免缩放重新产生半透明边缘。
+        if(transparent && snapFadeActive()) applySnapFade(pixels);
+        writeGifFrame(encoder,pixels,width,height,transparent,delay);
         bar.value=(i+1)/count;
         info.textContent="正在生成 "+Math.round(bar.value*100)+"%";
         await new Promise(resolve=>setTimeout(resolve,0));

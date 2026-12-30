@@ -3615,6 +3615,7 @@
               <p class="motion-group-title">视觉效果</p>
               <div class="motion-card-grid">
                 <label class="motion-card" data-motion-key="fade"><input type="checkbox" name="motionEffect" value="fade"><span class="motion-icon">◒</span><span>淡化</span></label>
+                <label title="透明度达到一半时显现，低于一半时消失" class="motion-card" data-motion-key="snapFade"><input type="checkbox" name="motionEffect" value="snapFade"><span class="motion-icon">◐</span><span>闪隐</span></label>
                 <label class="motion-card" data-motion-key="flash"><input type="checkbox" name="motionEffect" value="flash"><span class="motion-icon">✦</span><span>闪烁</span></label>
                 <label class="motion-card" data-motion-key="blurPulse"><input type="checkbox" name="motionEffect" value="blurPulse"><span class="motion-icon">≈</span><span>虚化</span></label>
               </div>
@@ -4267,6 +4268,7 @@
       breathe: "呼吸",
       toss: "晃动",
       fade: "淡化",
+      snapFade: "闪隐",
       flash: "闪烁",
       blurPulse: "虚化",
       bounce: "弹跳",
@@ -5966,7 +5968,7 @@
         const stageSign = effectPhase === "exit" ? 1 : -1;
 
         if (effectPhase !== "loop") {
-          if (effect === "fade") nextAlpha *= effectPhase === "enter" ? eased(phaseProgress) : 1 - eased(phaseProgress);
+          if (effect === "fade" || effect === "snapFade") nextAlpha *= effectPhase === "enter" ? eased(phaseProgress) : 1 - eased(phaseProgress);
           if (effectPhase === "exit" && ["float", "breathe", "toss"].includes(effect)) {
             nextAlpha *= 1 - eased(stageProgress);
           }
@@ -6119,7 +6121,7 @@
           dx += (dir.x || Math.cos(cycle * Math.PI * 10 + index)) * distance * 0.04 * intensity;
           dy += (dir.y || shake) * distance * 0.04 * intensity;
         }
-        const visualSequence = settings.sequence && ["fade", "flash", "blurPulse"].includes(effect);
+        const visualSequence = settings.sequence && ["fade", "snapFade", "flash", "blurPulse"].includes(effect);
         const sequenceLength = Math.max(1, cleanText().length);
         const orderIndex = index % sequenceLength;
         const baseSequenceCycle = ((progress * (settings.speed / 100)) % 1 + 1) % 1;
@@ -6129,7 +6131,7 @@
         const sequenceDistance = Math.abs(orderIndex - sequenceHead);
         const sequencePulse = visualSequence ? clamp(1 - sequenceDistance / sequenceBand, 0, 1) : 0;
         const sequenceWave = visualSequence ? Math.sin(baseSequenceCycle * Math.PI * 2) : wave;
-        if (effect === "fade") {
+        if (effect === "fade" || effect === "snapFade") {
           const minAlpha = clamp(0.42 - intensity * 0.4, 0.02, 0.42);
           const fadeFactor = visualSequence
             ? clamp(1 - sequencePulse * (1 - minAlpha), minAlpha, 1)
@@ -7792,16 +7794,28 @@
       if (mode === "imageFill") drawImageFillMode(chars);
     }
 
-    function render(transparent = false, guides = true) {
+    function snapFadeActive() {
+      return frameEffects.some(entry => entry.effect === "snapFade");
+    }
+
+    // 旧版透明 GIF 以 128 为分界。先处理文字，再合成背景，避免把背景一起切掉。
+    function applySnapFade(pixels) {
+      for (let i = 3; i < pixels.length; i += 4) {
+        pixels[i] = pixels[i] < 128 ? 0 : 255;
+      }
+    }
+
+    function render(transparent = false, guides = true, deferSnapFade = false) {
       followPlayhead();
       syncPointSelection();
       renderGuides = guides;
-      renderTransparentFrame = transparent;
+      const snap = snapFadeActive();
+      renderTransparentFrame = transparent || snap;
       setCanvasSize();
       const shouldSyncControls = !exportingWebm && !manualRecording && (controlsDirty || !animationPlaying);
       if (shouldSyncControls) updateLabels();
       if (!exportingWebm && (!animationPlaying || controlsDirty)) syncTimeline();
-      const separate = barrageGlitch();
+      const separate = barrageGlitch() || snap;
       clearCanvas(transparent || separate);
       if (!transparent && !separate) paintBackgrounds();
       ctx.save();
@@ -7893,7 +7907,7 @@
       const editingBarrage = activeMotionKey === "barrageRow" && mode === "barrage" && controls.barrageRowMotionToggle.checked;
       const editingNormalMotion = editingMotion && !isSpecialMotion(activeMotionKey);
       const editingFirework = activeMotionKey === "firework";
-      const editingLoopVisual = editingNormalMotion && activeMotionPhase === "loop" && ["fade", "flash", "blurPulse"].includes(activeMotionKey);
+      const editingLoopVisual = editingNormalMotion && activeMotionPhase === "loop" && ["fade", "snapFade", "flash", "blurPulse"].includes(activeMotionKey);
       showControl("animateSpeedWrap", editingMotion);
       showControl("motionDistanceWrap", editingMotion && usesDistance(activeMotionKey));
       showControl("motionIntensityWrap", editingNormalMotion);
@@ -7922,7 +7936,12 @@
 
       paintSequence(mode,rng,chars);
       ctx.restore();
-      applyGlitchEffect(separate ? mulberry32(num("seed") + 913) : rng);
+      applyGlitchEffect(barrageGlitch() ? mulberry32(num("seed") + 913) : rng);
+      if (snap && !deferSnapFade) {
+        const frame = ctx.getImageData(0,0,canvas.width,canvas.height);
+        applySnapFade(frame.data);
+        ctx.putImageData(frame,0,0);
+      }
       if (separate && !transparent) {
         if (media.some(layer => layer.kind === "image")) {
           const foreground = document.createElement("canvas");
@@ -8366,7 +8385,7 @@
   <script src="media.js?v=examples2"></script>
   <script src="transitions.js"></script>
   <script defer src="gifenc.js"></script>
-  <script defer src="gif-export.js?v=fade2"></script>
+  <script defer src="gif-export.js?v=snap1"></script>
   <script>
     repairLabels();
     applyRuntimeMode();
